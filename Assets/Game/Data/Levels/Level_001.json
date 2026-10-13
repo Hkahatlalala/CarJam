@@ -1,0 +1,119 @@
+{
+  "level": 1,
+  "size": 4,
+  "timer": 90,
+  "tutorial": true,
+
+  "boosters": {
+    "bigRoad": 0,
+    "trafficLight": 0,
+    "showLine": 0
+  },
+  "map": [
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "+",
+      "r": 0,
+      "o": "home",
+      "props": {}
+    },
+
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 3,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+
+    {
+      "t": "I",
+      "r": 1,
+      "o": "vehicle",
+      "d": 0,
+      "props": {
+        "type": 0,
+        "color": 0,
+        "timer": null,
+        "leak": false
+      }
+    },
+    {
+      "t": "L",
+      "r": 3,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    }
+  ]
+}
