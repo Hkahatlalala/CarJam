@@ -296,6 +296,17 @@ namespace CarJam
             return true;
         }
 
+        internal void ReportRockCollision(RockObstacle rock)
+        {
+            if (rock == null || !CanContinueRun())
+            {
+                return;
+            }
+
+            ReportCrash(
+                $"collision with rock on tile {rock.Tile.Coordinate}.");
+        }
+
         private IEnumerator MovementLoop()
         {
             while (CanContinueRun())

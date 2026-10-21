@@ -53,7 +53,16 @@ namespace CarJam
         [SerializeField] private GameObject tileLPrefab;
         [SerializeField] private GameObject tileTPrefab;
         [SerializeField] private GameObject tileCrossPrefab;
+        [SerializeField] private GameObject tileHomeIPrefab;
+        [SerializeField] private GameObject tileHomeLPrefab;
+        [SerializeField] private GameObject tileHomeTPrefab;
         [SerializeField] private GameObject tileHomeCrossPrefab;
+
+        [Header("Rock Road Prefabs")]
+        [SerializeField] private GameObject tileRockIPrefab;
+        [SerializeField] private GameObject tileRockLPrefab;
+        [SerializeField] private GameObject tileRockTPrefab;
+        [SerializeField] private GameObject tileRockCrossPrefab;
 
         [Header("Vehicles")]
         [SerializeField] private GameObject carPrefab;
@@ -504,16 +513,10 @@ namespace CarJam
                         break;
 
                     case "home":
-                        if (cell.t != "+")
-                        {
-                            return Fail(
-                                "A home cell must use road type '+'.",
-                                data.level,
-                                index,
-                                coordinate);
-                        }
-
                         homeCount++;
+                        break;
+
+                    case "rock":
                         break;
 
                     case "vehicle":
@@ -532,7 +535,7 @@ namespace CarJam
                     default:
                         return Fail(
                             $"Object '{cell.o}' is not implemented by this loader. " +
-                            "Supported values are null, home, and vehicle.",
+                            "Supported values are null, home, rock, and vehicle.",
                             data.level,
                             index,
                             coordinate);
@@ -625,10 +628,28 @@ namespace CarJam
                 !ValidateRoadPrefab(
                     tileCrossPrefab, "Tile Cross", RoadType.Cross, false, tilesLayer, level) ||
                 !ValidateRoadPrefab(
+                    tileHomeIPrefab, "Tile Home I", RoadType.I, true, tilesLayer, level) ||
+                !ValidateRoadPrefab(
+                    tileHomeLPrefab, "Tile Home L", RoadType.L, true, tilesLayer, level) ||
+                !ValidateRoadPrefab(
+                    tileHomeTPrefab, "Tile Home T", RoadType.T, true, tilesLayer, level) ||
+                !ValidateRoadPrefab(
                     tileHomeCrossPrefab,
                     "Tile Home Cross",
                     RoadType.Cross,
                     true,
+                    tilesLayer,
+                    level) ||
+                !ValidateRockPrefab(
+                    tileRockIPrefab, "Tile Rock I", RoadType.I, tilesLayer, level) ||
+                !ValidateRockPrefab(
+                    tileRockLPrefab, "Tile Rock L", RoadType.L, tilesLayer, level) ||
+                !ValidateRockPrefab(
+                    tileRockTPrefab, "Tile Rock T", RoadType.T, tilesLayer, level) ||
+                !ValidateRockPrefab(
+                    tileRockCrossPrefab,
+                    "Tile Rock Cross",
+                    RoadType.Cross,
                     tilesLayer,
                     level))
             {
@@ -706,6 +727,45 @@ namespace CarJam
             {
                 return Fail(
                     $"{label} prefab HomeGoal requires an enabled trigger Collider.",
+                    level);
+            }
+
+            return true;
+        }
+
+        private bool ValidateRockPrefab(
+            GameObject prefab,
+            string label,
+            RoadType expectedType,
+            int tilesLayer,
+            int level)
+        {
+            if (!ValidateRoadPrefab(
+                    prefab,
+                    label,
+                    expectedType,
+                    false,
+                    tilesLayer,
+                    level))
+            {
+                return false;
+            }
+
+            RoadTile roadTile = prefab.GetComponent<RoadTile>();
+            RockObstacle[] rocks = prefab.GetComponentsInChildren<RockObstacle>(true);
+            if (rocks.Length != 1 || rocks[0].Tile != roadTile)
+            {
+                return Fail(
+                    $"{label} prefab requires exactly one child RockObstacle " +
+                    "referencing its root RoadTile.",
+                    level);
+            }
+
+            Collider rockCollider = rocks[0].GetComponent<Collider>();
+            if (rockCollider == null || !rockCollider.enabled || !rockCollider.isTrigger)
+            {
+                return Fail(
+                    $"{label} prefab RockObstacle requires an enabled trigger Collider.",
                     level);
             }
 
@@ -901,7 +961,38 @@ namespace CarJam
         {
             if (cell.o == "home")
             {
-                return tileHomeCrossPrefab;
+                switch (cell.t)
+                {
+                    case "I":
+                        return tileHomeIPrefab;
+                    case "L":
+                        return tileHomeLPrefab;
+                    case "T":
+                        return tileHomeTPrefab;
+                    case "+":
+                        return tileHomeCrossPrefab;
+                    default:
+                        throw new InvalidOperationException(
+                            $"Home road type '{cell.t}' passed validation without a prefab mapping.");
+                }
+            }
+
+            if (cell.o == "rock")
+            {
+                switch (cell.t)
+                {
+                    case "I":
+                        return tileRockIPrefab;
+                    case "L":
+                        return tileRockLPrefab;
+                    case "T":
+                        return tileRockTPrefab;
+                    case "+":
+                        return tileRockCrossPrefab;
+                    default:
+                        throw new InvalidOperationException(
+                            $"Rock road type '{cell.t}' passed validation without a prefab mapping.");
+                }
             }
 
             switch (cell.t)

@@ -1519,6 +1519,9 @@ MonoBehaviour:
   levels:
   - {fileID: 4900000, guid: 5836e86cc6695944095975403bb78a38, type: 3}
   - {fileID: 4900000, guid: 96d9fe1da62069544b4f9136159a7bee, type: 3}
+  - {fileID: 4900000, guid: 91f72c10b5511b3479c64c815617954d, type: 3}
+  - {fileID: 4900000, guid: efeafff01dbeb7a4e95709f92dc11563, type: 3}
+  - {fileID: 4900000, guid: a742f825df3af5943a35308dc114ac05, type: 3}
   currentLevelIndex: 0
   gridManager: {fileID: 900000000000000002}
   gameManager: {fileID: 900000000000000001}
@@ -1530,7 +1533,14 @@ MonoBehaviour:
   tileLPrefab: {fileID: 4267632792521012548, guid: 6a99208b6608a2742b4ae9b4aa805e84, type: 3}
   tileTPrefab: {fileID: 3223578802310920322, guid: 72d920627111f714f932c4378bb8be38, type: 3}
   tileCrossPrefab: {fileID: 5131460016246688770, guid: 3901545a04dbe5b40b8dbaae355cbbaa, type: 3}
+  tileHomeIPrefab: {fileID: 2725770142750725887, guid: c0d5a75c65c5e8341bdab3ad0b2b526f, type: 3}
+  tileHomeLPrefab: {fileID: 1167028713790978962, guid: 1a46a5110f550d34ba8246c4ed38e599, type: 3}
+  tileHomeTPrefab: {fileID: 2122108719855336026, guid: 9e22cd0e08b1e934282268edf59da87f, type: 3}
   tileHomeCrossPrefab: {fileID: 9159636508971280434, guid: dab0f4c104ad43841bbdad5591684d92, type: 3}
+  tileRockIPrefab: {fileID: 8523435815671665005, guid: 024ae9a9f26216746b38690b72266fe5, type: 3}
+  tileRockLPrefab: {fileID: 8674550938203632136, guid: ff47cd092fd930f4a9b052e79ecc3f06, type: 3}
+  tileRockTPrefab: {fileID: 4820816273132501083, guid: bb47f8cf4dabd1d46950a7dfa130ce09, type: 3}
+  tileRockCrossPrefab: {fileID: 2396566383034256016, guid: 2e6c70a83d801954f8767015232f0a40, type: 3}
   carPrefab: {fileID: 7741042339485030001, guid: 9dc08579804c4b18b44503d6c7486725, type: 3}
   winPanel: {fileID: 417115131}
   progressionButtonLabel: {fileID: 289285490}
