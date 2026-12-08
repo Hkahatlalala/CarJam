@@ -15,6 +15,9 @@ namespace CarJam
         private readonly Dictionary<Vector2Int, RoadTile> tilesByCoordinate =
             new Dictionary<Vector2Int, RoadTile>();
         private readonly List<RoadTile> tiles = new List<RoadTile>();
+        private readonly HashSet<RoadTile> rockTiles = new HashSet<RoadTile>();
+        private readonly Queue<RoadTile> bfsQueue = new Queue<RoadTile>(64);
+        private readonly Dictionary<RoadTile,int> bfsDistances = new Dictionary<RoadTile,int>(64);
 
         private Vector2 lowerLeftLocalOrigin;
         private bool hasOrigin;
@@ -46,6 +49,8 @@ namespace CarJam
         {
             tilesByCoordinate.Clear();
             tiles.Clear();
+            rockTiles.Clear();
+            bfsQueue.Clear();bfsDistances.Clear();
             hasOrigin = false;
 
             if (gridRoot == null)
@@ -107,6 +112,7 @@ namespace CarJam
                 }
 
                 tiles.Add(tile);
+                if (tile.GetComponentInChildren<RockObstacle>(true) != null) rockTiles.Add(tile);
                 tile.RefreshHomeStatus();
                 if (tile.IsHome)
                 {
@@ -209,7 +215,7 @@ namespace CarJam
         public bool AreConnected(RoadTile tile, Direction direction)
         {
             var neighbour = GetNeighbour(tile, direction);
-            return neighbour != null && tile.IsOpen(direction) && neighbour.IsOpen(direction.Opposite());
+            return CanEnterByRoad(neighbour) && tile.IsOpen(direction) && neighbour.IsOpen(direction.Opposite());
         }
 
         public bool AreConnected(RoadTile tileA, RoadTile tileB)
@@ -225,8 +231,14 @@ namespace CarJam
                 return false;
             }
 
-            return tileA.IsOpen(direction) && tileB.IsOpen(direction.Opposite());
+            return CanEnterByRoad(tileB) && tileA.IsOpen(direction) && tileB.IsOpen(direction.Opposite());
         }
+
+        public static bool CanEnterByRoad(RoadTile tile) => tile != null &&
+            (tile.Portal == null || tile.Portal.IsEntrance) &&
+            (tile.Mechanic == null || !tile.Mechanic.IsClosedDoor);
+        public static RoadTile TraversalArrival(RoadTile tile) => tile != null && tile.Portal != null && tile.Portal.IsEntrance
+            ? tile.Portal.Destination != null ? tile.Portal.Destination.Tile : null : tile;
 
         public IEnumerable<RoadTile> GetConnectedNeighbours(RoadTile tile)
         {
@@ -334,52 +346,44 @@ namespace CarJam
         // Thuat toan BFS de tim duong ngan nhat den Home tile
         public bool TryGetShortestDistanceToHome(RoadTile start, RoadTile blocked, out int distance)
         {
+            return TryGetShortestDistanceToHome(start, blocked, null, out distance);
+        }
+
+        // Unity main thread only: each search completes synchronously before another car can use the buffers.
+        public bool TryGetShortestDistanceToHome(RoadTile start, RoadTile blocked, CarController car, out int distance)
+        {
             distance = -1;
-            if (start == null || start == blocked || GetTile(start.Coordinate) != start)
+            if (start == null || start == blocked || rockTiles.Contains(start) || !CanEnterByRoad(start) || GetTile(start.Coordinate) != start) return false;
+            start = TraversalArrival(start);
+            if (start == null || start == blocked || rockTiles.Contains(start)) return false;
+            if (IsAcceptedHome(start, car)) { distance = 0; return true; }
+            bfsQueue.Clear();bfsDistances.Clear();
+            try
             {
+                bfsQueue.Enqueue(start);bfsDistances.Add(start,0);
+                while (bfsQueue.Count > 0)
+                {
+                    RoadTile current=bfsQueue.Dequeue();int currentDistance=bfsDistances[current];
+                    if (IsAcceptedHome(current, car)) { distance = currentDistance; return true; }
+                    for(int i=0;i<DirectionUtility.All.Count;i++)
+                    {
+                        Direction direction=DirectionUtility.All[i];RoadTile neighbour=GetNeighbour(current,direction);
+                        if(!CanEnterByRoad(neighbour)||neighbour==blocked||rockTiles.Contains(neighbour)||
+                            !current.IsOpen(direction)||!neighbour.IsOpen(direction.Opposite())) continue;
+                        int nextDistance=currentDistance+1;
+                        neighbour = TraversalArrival(neighbour);
+                        if (neighbour == null || neighbour == blocked || rockTiles.Contains(neighbour) || bfsDistances.ContainsKey(neighbour)) continue;
+                        bfsDistances.Add(neighbour,nextDistance);bfsQueue.Enqueue(neighbour);
+                    }
+                }
                 return false;
             }
+            finally { bfsQueue.Clear();bfsDistances.Clear(); }
+        }
 
-            if (start.IsHome)
-            {
-                distance = 0;
-                return true;
-            }
-
-            var queue = new Queue<RoadTile>();
-            var distances = new Dictionary<RoadTile, int>();
-            queue.Enqueue(start);
-            distances.Add(start, 0);
-
-            while (queue.Count > 0)
-            {
-                var current = queue.Dequeue();
-                var currentDistance = distances[current];
-
-                foreach (var direction in DirectionUtility.All)
-                {
-                    var neighbour = GetNeighbour(current, direction);
-                    if (neighbour == null || neighbour == blocked ||
-                        distances.ContainsKey(neighbour) ||
-                        !current.IsOpen(direction) ||
-                        !neighbour.IsOpen(direction.Opposite()))
-                    {
-                        continue;
-                    }
-
-                    var neighbourDistance = currentDistance + 1;
-                    if (neighbour.IsHome)
-                    {
-                        distance = neighbourDistance;
-                        return true;
-                    }
-
-                    distances.Add(neighbour, neighbourDistance);
-                    queue.Enqueue(neighbour);
-                }
-            }
-
-            return false;
+        private static bool IsAcceptedHome(RoadTile tile,CarController car)
+        {
+            return tile.IsHome && (car==null || tile.HomeGoal.CanAccept(car));
         }
 
         public bool TryGetShortestDistanceToHome(RoadTile start, out int distance)

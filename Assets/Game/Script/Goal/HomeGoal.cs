@@ -10,6 +10,21 @@ namespace CarJam
 
         private Collider triggerCollider;
         private bool isConfigured;
+        private MaterialPropertyBlock colorBlock;
+        public int AcceptedColorId { get; private set; } = -1;
+        public bool IsShared => AcceptedColorId < 0;
+
+        public bool CanAccept(CarController car) => car != null && (IsShared || car.ColorId == AcceptedColorId);
+
+        public void ConfigureColor(int colorId)
+        {
+            AcceptedColorId = colorId;
+            colorBlock ??= new MaterialPropertyBlock();
+            Color color = IsShared ? new Color32(185,197,212,255) : CarVisualController.PaletteColor(colorId);
+            colorBlock.SetColor("_BaseColor", color);colorBlock.SetColor("_Color", color);
+            foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
+                if (renderer.name == "PeachRoof" || renderer.name == "DoorHandle" || renderer.name == "DoorAwning") renderer.SetPropertyBlock(colorBlock);
+        }
 
         public RoadTile Tile => tile;
 
@@ -37,7 +52,7 @@ namespace CarJam
 
         public bool TryComplete(CarController car, RoadTile reachedTile)
         {
-            if (!isConfigured || car == null || reachedTile == null)
+            if (!isConfigured || !CanAccept(car) || reachedTile == null)
             {
                 return false;
             }
@@ -52,7 +67,13 @@ namespace CarJam
                 return false;
             }
 
-            return car.TryMarkFinishedAtHome(this, reachedTile);
+            bool completed=car.TryMarkFinishedAtHome(this,reachedTile);
+            if(completed)
+            {
+                GetComponent<GoalVisualController>()?.CelebrateArrival();
+                FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Arrive,.38f);
+            }
+            return completed;
         }
 
         private void ResolveReferences()

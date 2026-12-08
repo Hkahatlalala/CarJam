@@ -1,0 +1,158 @@
+{
+  "level": 6,
+  "diff": "normal",
+  "time": 45,
+  "map": [
+    {
+      "t": "L",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "home",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": "vehicle",
+      "d": 0,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 3,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 3,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 3,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 3,
+      "o": null,
+      "props": {}
+    }
+  ]
+}

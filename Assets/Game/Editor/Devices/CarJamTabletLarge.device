@@ -1,0 +1,23 @@
+{
+  "friendlyName": "CarJam Tablet Large (Android UI test)",
+  "version": 1,
+  "screens": [
+    {
+      "width": 2048,
+      "height": 2732,
+      "dpi": 264
+    }
+  ],
+  "systemInfo": {
+    "operatingSystem": "Android",
+    "deviceType": 1,
+    "graphicsDependentData": [
+      {
+        "graphicsDeviceType": 21
+      },
+      {
+        "graphicsDeviceType": 11
+      }
+    ]
+  }
+}

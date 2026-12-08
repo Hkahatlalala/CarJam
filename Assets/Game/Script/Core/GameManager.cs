@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.EventSystems;
 
 namespace CarJam
 {
@@ -45,19 +46,60 @@ namespace CarJam
         private bool initializationAttempted;
         private bool carsAreDriving;
         private bool timerStarted;
+        private BigRoadBooster bigRoadBooster;
+        private ShowLineBooster showLineBooster;
         private Coroutine startCarsRoutine;
         private Coroutine resetRoutine;
+        private InputAction boardPress;
+        private readonly Queue<Vector2> pendingBoardPresses = new Queue<Vector2>();
+
+        private void OnEnable()
+        {
+            boardPress = new InputAction("Board press", InputActionType.Button);
+            boardPress.AddBinding("<Mouse>/leftButton");
+            boardPress.AddBinding("<Touchscreen>/primaryTouch/press");
+            boardPress.performed += CaptureBoardPress;
+            boardPress.Enable();
+        }
+
+        private void OnDisable()
+        {
+            boardPress?.Dispose();
+            boardPress = null;
+            pendingBoardPresses.Clear();
+        }
+
+        private void CaptureBoardPress(InputAction.CallbackContext context)
+        {
+            // Capture coordinates with the press event. Simulator/Input System can update
+            // again before MonoBehaviour.Update, clearing the frame flag or touch position.
+            if (!isReady || IsPaused || Time.frameCount <= ignoreInputThroughFrame) return;
+            if (State != GameState.Planning && !(State == GameState.Running && bigRoadBooster != null && bigRoadBooster.IsArmed)) return;
+            if (context.control.device is Touchscreen touch)
+                pendingBoardPresses.Enqueue(touch.primaryTouch.position.ReadValue());
+            else if (context.control.device is Mouse mouse)
+                pendingBoardPresses.Enqueue(mouse.position.ReadValue());
+        }
 
         public event Action<GameState> StateChanged;
 
         public GameState State { get; private set; } = GameState.Planning;
         public float RemainingTimeSeconds { get; private set; }
         public bool TimerStarted => timerStarted;
+        public bool IsPaused { get; private set; }
+        private float timeScaleBeforePause = 1f;
+        private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
+        private int ignoreInputThroughFrame = -1;
         public IReadOnlyList<CarController> Cars => cars;
         public GridManager GridManager => gridManager;
+        public OilLeakSystem OilLeaks { get; private set; }
+        public IGameplayInputGate InputGate { get; set; }
 
         private void Awake()
         {
+            bigRoadBooster = GetComponent<BigRoadBooster>();
+            showLineBooster = GetComponent<ShowLineBooster>();
+            OilLeaks = GetComponent<OilLeakSystem>();
             RemainingTimeSeconds = levelDurationSeconds;
             State = GameState.Planning;
         }
@@ -74,38 +116,107 @@ namespace CarJam
 
         private void OnDestroy()
         {
+            SetPaused(false);
             UnsubscribeFromTiles();
+        }
+
+        public void SetPaused(bool paused)
+        {
+            if (IsPaused == paused) return;
+            pendingBoardPresses.Clear();
+            IsPaused = paused;
+            FMODAudioManager.Instance?.SetGameplayFeedbackPaused(paused);
+            if (paused)
+            {
+                bigRoadBooster?.CancelSelection();
+                showLineBooster?.CancelSelection();
+                timeScaleBeforePause = Time.timeScale;
+                Time.timeScale = 0f;
+            }
+            else
+            {
+                Time.timeScale = timeScaleBeforePause;
+                ignoreInputThroughFrame = Time.frameCount + 1;
+            }
         }
 
         private void Update()
         {
-            if (!isReady)
+            if (!isReady || IsPaused)
             {
                 return;
             }
 
             TickTimer();
 
-            if (State != GameState.Planning)
+            if (Time.frameCount <= ignoreInputThroughFrame) return;
+            if (State != GameState.Planning && !(State == GameState.Running && bigRoadBooster != null && bigRoadBooster.IsArmed))
             {
+                pendingBoardPresses.Clear();
                 return;
             }
 
             if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
             {
+                pendingBoardPresses.Clear();
                 BeginRun();
                 return;
             }
 
-            if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+            while (pendingBoardPresses.Count > 0)
+                HandleGameplayPress(pendingBoardPresses.Dequeue());
+        }
+
+        public void HandleGameplayPress(Vector2 screenPosition)
+        {
+            if (!isReady || !LivesInventory.CanPlay || IsPaused || Time.frameCount <= ignoreInputThroughFrame || IsOverUI(screenPosition)) return;
+            if (showLineBooster != null && showLineBooster.IsApplying) return;
+            if (State != GameState.Planning && !(State == GameState.Running && bigRoadBooster != null && bigRoadBooster.IsArmed)) return;
+            // Arming a UI button does not start time; the next board press follows the normal timer rule.
+            if (InputGate == null) StartTimerIfNeeded();
+            if (showLineBooster != null && showLineBooster.IsArmed)
             {
-                TryRotateTileAtScreenPosition(Mouse.current.position.ReadValue());
+                CarController targetCar = null;
+                if (inputCamera != null)
+                {
+                    Ray ray = inputCamera.ScreenPointToRay(screenPosition);
+                    if (Physics.Raycast(ray, out RaycastHit carHit, tileRaycastDistance, carMask, QueryTriggerInteraction.Ignore))
+                        targetCar = carHit.collider.GetComponentInParent<CarController>();
+                    if (targetCar == null && Physics.Raycast(ray, out RaycastHit tileHit, tileRaycastDistance, tilesMask, QueryTriggerInteraction.Ignore))
+                    {
+                        RoadTile tile = tileHit.collider.GetComponent<RoadTile>();
+                        foreach (CarController car in cars) if (!car.IsFinished && car.StartTile == tile) { targetCar = car; break; }
+                    }
+                }
+                showLineBooster.TryApply(targetCar);
+                return;
             }
+            if (bigRoadBooster != null && bigRoadBooster.IsArmed)
+            {
+                RoadTile target = null;
+                if (inputCamera != null && Physics.Raycast(inputCamera.ScreenPointToRay(screenPosition), out RaycastHit hit,
+                    tileRaycastDistance, tilesMask, QueryTriggerInteraction.Ignore)) target = hit.collider.GetComponent<RoadTile>();
+                bigRoadBooster.TryApply(target);
+                return;
+            }
+            if (State != GameState.Planning) return;
+            // A tutorial gate only starts time for its explicitly permitted interaction.
+            // Normal gameplay still starts time for any first press, including an empty tap.
+            TryRotateTileAtScreenPosition(screenPosition);
+        }
+
+        private bool IsOverUI(Vector2 position)
+        {
+            if (EventSystem.current == null) return false;
+            var pointer = new PointerEventData(EventSystem.current) { position = position };
+            uiHits.Clear();
+            EventSystem.current.RaycastAll(pointer, uiHits);
+            return uiHits.Count > 0;
         }
 
         private void LateUpdate()
         {
-            if (!isReady || State != GameState.Running || !carsAreDriving)
+            if (!isReady || IsPaused || State != GameState.Running || !carsAreDriving)
             {
                 return;
             }
@@ -115,7 +226,10 @@ namespace CarJam
 
         public void BeginRun()
         {
-            if (!isReady || State != GameState.Planning)
+            if (!LivesInventory.CanPlay) return;
+            if (!isReady || IsPaused || State != GameState.Planning ||
+                (showLineBooster != null && showLineBooster.IsApplying) ||
+                (InputGate != null && !InputGate.AllowsRun))
             {
                 return;
             }
@@ -175,6 +289,15 @@ namespace CarJam
 
         public void PrepareForRuntimeLevelTransition()
         {
+            pendingBoardPresses.Clear();
+            GetComponent<MechanicFeedbackVfx>()?.Clear();
+            FMODAudioManager.Instance?.StopGameplayFeedback();
+            OilLeaks?.ClearTrails();
+            bigRoadBooster?.CancelSelection();
+            SetPaused(false);
+            Time.timeScale = 1f;
+            ignoreInputThroughFrame = Time.frameCount + 1;
+            InputGate = null;
             carsAreDriving = false;
 
             if (startCarsRoutine != null)
@@ -216,6 +339,7 @@ namespace CarJam
             }
 
             ChangeState(GameState.Resetting);
+            FMODAudioManager.Instance?.PlayCrash();
             carsAreDriving = false;
 
             if (startCarsRoutine != null)
@@ -257,6 +381,20 @@ namespace CarJam
                 }
             }
 
+            CompleteWin();
+        }
+
+        public bool CheatWinCurrentLevel()
+        {
+            if (!CheatMenuController.IsUnlocked || !isReady || State == GameState.Won) return false;
+            StopAllCoroutines(); startCarsRoutine = null; resetRoutine = null;
+            SetPaused(false);
+            foreach (CarController car in cars) car.FinishForCheat();
+            CompleteWin(); return true;
+        }
+
+        private void CompleteWin()
+        {
             carsAreDriving = false;
             for (int i = 0; i < cars.Count; i++)
             {
@@ -264,6 +402,7 @@ namespace CarJam
             }
 
             ChangeState(GameState.Won);
+            FMODAudioManager.Instance?.PlayWin();
             Debug.Log("[CarJam] WIN", this);
             if (winPopup != null)
             {
@@ -446,7 +585,22 @@ namespace CarJam
                 return;
             }
 
-            tile.TryRotateClockwise();
+            TryRotateTile(tile);
+        }
+
+        public bool TryRotateTile(RoadTile tile)
+        {
+            if (!LivesInventory.CanPlay) return false;
+            if (!isReady || IsPaused || State != GameState.Planning || tile == null ||
+                (showLineBooster != null && showLineBooster.IsApplying) ||
+                !tile.HasCoordinate || gridManager == null ||
+                gridManager.GetTile(tile.Coordinate) != tile ||
+                (InputGate != null && !InputGate.AllowsRotation(tile))) return false;
+
+            if (!tile.TryRotateClockwise()) return false;
+            StartTimerIfNeeded();
+            FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Rotate,.48f);
+            return true;
         }
 
         private IEnumerator StartCarsWhenTileRotationsFinish()
@@ -507,6 +661,8 @@ namespace CarJam
             timerStarted = true;
             RemainingTimeSeconds = levelDurationSeconds;
         }
+
+        internal void NotifyBoosterApplied() => StartTimerIfNeeded();
 
         private void TickTimer()
         {
@@ -628,6 +784,9 @@ namespace CarJam
                 return;
             }
 
+            if (nextState == GameState.Planning || nextState == GameState.Won || nextState == GameState.Lost)
+                FMODAudioManager.Instance?.StopGameplayFeedback();
+            if (nextState == GameState.Lost) { LivesInventory.RecordLoss(); FMODAudioManager.Instance?.PlayLose(); }
             State = nextState;
             ApplyTileRotationLock(State != GameState.Planning);
             StateChanged?.Invoke(State);
@@ -652,6 +811,13 @@ namespace CarJam
 
         public void RestartGame()
         {
+            LevelLoader loader = FindFirstObjectByType<LevelLoader>();
+            if (loader != null)
+            {
+                loader.RetryCurrentLevel();
+                return;
+            }
+
             Time.timeScale = 1f;
             UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
         }

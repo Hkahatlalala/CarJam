@@ -1,0 +1,69 @@
+{
+  "level": 19,
+  "diff": "normal",
+  "time": 60,
+  "map": [
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "home",
+      "props": {
+        "color": 0
+      }
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 1,
+      "o": null,
+      "props": {
+        "lock": true
+      }
+    },
+    {
+      "t": "L",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 3,
+      "o": "vehicle",
+      "props": {
+        "type": 0,
+        "color": 0
+      },
+      "d": 0
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    }
+  ]
+}

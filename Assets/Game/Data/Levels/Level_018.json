@@ -1,0 +1,112 @@
+{
+  "level": 18,
+  "diff": "normal",
+  "time": 60,
+  "map": [
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "+",
+      "r": 0,
+      "o": "home",
+      "props": {
+        "color": 0
+      }
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "portal-out",
+      "props": {
+        "id": 1
+      }
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "portal-in",
+      "props": {
+        "id": 1
+      }
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "vehicle",
+      "d": 0,
+      "props": {
+        "color": 0
+      }
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    }
+  ]
+}

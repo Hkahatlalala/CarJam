@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3d4ff26f5b7dd0f44867db636a5a604e, type: 3}
+  m_Name: SettingsSkin
+  m_EditorClassIdentifier: Assembly-CSharp::CarJam.SettingsSkinAssets
+  icons: []
+  offStates:
+  - {fileID: 21300000, guid: 4578fb25d530a384c8764103e896bf00, type: 3}
+  - {fileID: 21300000, guid: a019f8ba3971ff742a24499b51331a7b, type: 3}
+  - {fileID: 21300000, guid: b191653cf28c12f46a1b6fec54b3442d, type: 3}
+  controls:
+  - {fileID: 21300000, guid: 910a10edcf068774eae7ac7341d7aa51, type: 3}
+  - {fileID: 21300000, guid: 226ec00e5873ab74f8a27a13ef68769f, type: 3}
+  - {fileID: 21300000, guid: cc7075af76083394588525efe8ea6acb, type: 3}
+  - {fileID: 21300000, guid: ea3280ce7f684bb40a4577231da23e2f, type: 3}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 21300000, guid: 025b61b8c2da650448243b5f58208f8b, type: 3}
+  - {fileID: 21300000, guid: 63184da0ecfee8a48b7f313e1145c1c7, type: 3}
+  - {fileID: 21300000, guid: dff92e3778e23664f857c80e14595a06, type: 3}
+  - {fileID: 21300000, guid: 90107b1e07a4a6648bed12ac4f5852c1, type: 3}
+  - {fileID: 21300000, guid: 11a9514c109251f4e8c4a05296e092fc, type: 3}

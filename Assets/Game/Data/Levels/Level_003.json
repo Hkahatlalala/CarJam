@@ -1,19 +1,15 @@
 {
   "level": 3,
-  "size": 5,
-  "timer": 90,
-  "tutorial": false,
-  "boosters": {
-    "bigRoad": 0,
-    "trafficLight": 0,
-    "showLine": 0
-  },
+  "diff": "normal",
+  "time": 90,
   "map": [
     {
       "t": "L",
       "r": 2,
-      "o": null,
-      "props": {}
+      "o": "home",
+      "props": {
+        "color": 0
+      }
     },
     {
       "t": "I",
@@ -23,23 +19,24 @@
     },
     {
       "t": "+",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
       "r": 0,
       "o": "home",
-      "props": {}
+      "props": {
+        "color": 1
+      }
     },
-    {
-      "t": "L",
-      "r": 2,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "T",
-      "r": 0,
-      "o": null,
-      "props": {}
-    },
-
     {
       "t": "+",
       "r": 3,
@@ -70,7 +67,6 @@
       "o": null,
       "props": {}
     },
-
     {
       "t": "I",
       "r": 2,
@@ -101,7 +97,6 @@
       "o": null,
       "props": {}
     },
-
     {
       "t": "T",
       "r": 0,
@@ -132,7 +127,6 @@
       "o": null,
       "props": {}
     },
-
     {
       "t": "L",
       "r": 1,

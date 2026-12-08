@@ -34,7 +34,11 @@ namespace CarJam
         public RoadType Type => roadType;
         public Vector2Int Coordinate => coordinate;
         public bool HasCoordinate => hasCoordinate;
-        public bool IsRotatable => isRotatable && !rotationLocked && !IsHome;
+        public bool IsMechanicLocked { get; private set; }
+        public bool IsRotatable => isRotatable && !rotationLocked && !IsMechanicLocked && !IsHome;
+        public DoorButtonTile Mechanic { get; private set; }
+        internal void SetMechanic(DoorButtonTile value) => Mechanic = value;
+        internal void ConfigureMechanicLock(bool locked) => IsMechanicLocked = locked;
         public bool IsAnimating => isAnimating;
         public HomeGoal HomeGoal
         {
@@ -53,6 +57,8 @@ namespace CarJam
         public int OccupancyCount => occupancyCount;
         public bool HasCar => occupancyCount > 0;
         public float RotationDuration => rotationDuration;
+        public PortalTile Portal { get; private set; }
+        internal void SetPortal(PortalTile portal) => Portal = portal;
 
         public int RotationQuarterTurns
         {
@@ -168,6 +174,22 @@ namespace CarJam
         public void RegisterCar()
         {
             occupancyCount++;
+        }
+
+        internal bool TryConvertToCross(Transform visualTemplate)
+        {
+            Transform oldArt = transform.Find("TileVisuals");
+            if (!isActiveAndEnabled || isAnimating || roadType == RoadType.Cross ||
+                IsHome || IsMechanicLocked || Mechanic != null || HasCar || oldArt == null || visualTemplate == null) return false;
+            // Keep the tile root: grid, car references, collider and coordinate remain valid.
+            Transform newArt = Instantiate(visualTemplate, transform, false);
+            newArt.name = "TileVisuals";
+            oldArt.name = "PreviousTileVisuals";
+            oldArt.gameObject.SetActive(false);
+            Destroy(oldArt.gameObject);
+            roadType = RoadType.Cross;
+            GetComponent<TileVisualFeedback>()?.SetArt(newArt, true);
+            return true;
         }
 
         public void UnregisterCar()

@@ -4,6 +4,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace CarJam
 {
@@ -14,7 +15,17 @@ namespace CarJam
         private const float TileLocalY = 0.1f;
         private const float CarLocalY = 0.3f;
 
-        private static readonly string[] RootFields =
+        private static readonly string[] CurrentRootFields =
+        {
+            "level", "diff", "time", "map"
+        };
+
+        private static readonly string[] RequiredLegacyRootFields =
+        {
+            "level", "size", "timer", "map"
+        };
+
+        private static readonly string[] LegacyRootFields =
         {
             "level", "size", "timer", "tutorial", "boosters", "map"
         };
@@ -35,6 +46,7 @@ namespace CarJam
         };
 
         [Header("Level Data")]
+        [SerializeField] private LevelCatalog levelCatalog;
         [SerializeField] private List<TextAsset> levels = new List<TextAsset>();
         [SerializeField, Min(0)] private int currentLevelIndex;
 
@@ -65,19 +77,41 @@ namespace CarJam
         [SerializeField] private GameObject tileRockCrossPrefab;
 
         [Header("Vehicles")]
+        [SerializeField] private GameObject portalPrefab;
+        [SerializeField] private GameObject lockedRoadPrefab;
+        [SerializeField] private GameObject roadButtonPrefab;
+        [SerializeField] private GameObject doorPrefab;
         [SerializeField] private GameObject carPrefab;
 
         [Header("Progression UI")]
         [SerializeField] private GameObject winPanel;
+        [SerializeField] private WinRewardPresenter winReward;
+        private string rewardReceipt;
+        private bool rewardGranted;
+        public bool CanContinueWin => gameManager != null && gameManager.State == GameState.Won && !sceneLoadRequested && !levelTransitionInProgress;
         [SerializeField] private TMP_Text progressionButtonLabel;
 
+        [Header("Scene Flow")]
+        [SerializeField] private string homeSceneName = "HomeScreen";
+
+        private bool sceneLoadRequested;
+        private bool levelTransitionInProgress;
+
         public LevelData LoadedLevel { get; private set; }
+        public Transform CrossRoadVisualTemplate => tileCrossPrefab != null ? tileCrossPrefab.transform.Find("TileVisuals") : null;
         public int CurrentLevelIndex => currentLevelIndex;
+        public int AvailableLevelCount => ConfiguredLevelCount;
         public bool HasNextLevel =>
-            levels != null &&
             currentLevelIndex >= 0 &&
-            currentLevelIndex + 1 < levels.Count &&
-            levels[currentLevelIndex + 1] != null;
+            currentLevelIndex + 1 < ConfiguredLevelCount &&
+            GetConfiguredLevel(currentLevelIndex + 1) != null;
+
+        private int ConfiguredLevelCount =>
+            levelCatalog != null
+                ? levelCatalog.Count
+                : levels != null
+                    ? levels.Count
+                    : 0;
 
         private void Awake()
         {
@@ -88,10 +122,17 @@ namespace CarJam
 
             SetProgressionUIVisible(false);
 
+            currentLevelIndex = LevelProgress.ResolveGameplayLevelIndex(
+                currentLevelIndex,
+                ConfiguredLevelCount);
+
             if (!TryLoadLevelAtIndex(currentLevelIndex))
             {
                 enabled = false;
+                return;
             }
+
+            LevelProgress.SetActiveGameplayLevel(currentLevelIndex, ConfiguredLevelCount);
         }
 
         private void OnDestroy()
@@ -104,22 +145,75 @@ namespace CarJam
 
         public void LoadNextLevel()
         {
-            if (gameManager == null || gameManager.State != GameState.Won || !HasNextLevel)
+            if (sceneLoadRequested || levelTransitionInProgress || gameManager == null ||
+                gameManager.State != GameState.Won || !HasNextLevel || !LivesInventory.CanPlay)
             {
                 return;
             }
 
-            int nextLevelIndex = currentLevelIndex + 1;
-            gameManager.PrepareForRuntimeLevelTransition();
-            SetProgressionUIVisible(false);
+            ReloadRuntimeLevel(currentLevelIndex + 1);
+        }
 
-            if (!TryLoadLevelAtIndex(nextLevelIndex))
+        public void RetryCurrentLevel()
+        {
+            if (!enabled || sceneLoadRequested || levelTransitionInProgress || gameManager == null ||
+                gameManager.State != GameState.Lost || !LivesInventory.CanPlay)
             {
-                enabled = false;
                 return;
             }
 
-            currentLevelIndex = nextLevelIndex;
+            FMODAudioManager.Instance?.PlayClick();
+            ReloadRuntimeLevel(currentLevelIndex);
+        }
+
+        public void RestartCurrentLevelFromSettings()
+        {
+            if (!enabled || sceneLoadRequested || levelTransitionInProgress || gameManager == null ||
+                currentLevelIndex < 0 || currentLevelIndex >= ConfiguredLevelCount ||
+                GetConfiguredLevel(currentLevelIndex) == null || !LivesInventory.CanPlay)
+            {
+                return;
+            }
+
+            GameState state = gameManager.State;
+            if (state != GameState.Planning && state != GameState.Running &&
+                state != GameState.Resetting && state != GameState.Lost)
+            {
+                return;
+            }
+
+            ReloadRuntimeLevel(currentLevelIndex);
+        }
+
+        public bool CheatLoadLevel(int number)
+        {
+            if (!CheatMenuController.IsUnlocked || !LivesInventory.CanPlay || !enabled || sceneLoadRequested || levelTransitionInProgress ||
+                number < 1 || number > ConfiguredLevelCount || GetConfiguredLevel(number - 1) == null) return false;
+            ReloadRuntimeLevel(number - 1);
+            return enabled && currentLevelIndex == number - 1;
+        }
+
+        private void ReloadRuntimeLevel(int levelIndex)
+        {
+            levelTransitionInProgress = true;
+            try
+            {
+                gameManager.PrepareForRuntimeLevelTransition();
+                SetProgressionUIVisible(false);
+
+                if (!TryLoadLevelAtIndex(levelIndex))
+                {
+                    enabled = false;
+                    return;
+                }
+
+                currentLevelIndex = levelIndex;
+                LevelProgress.SetActiveGameplayLevel(currentLevelIndex, ConfiguredLevelCount);
+            }
+            finally
+            {
+                levelTransitionInProgress = false;
+            }
         }
 
         public void HandleProgressionButton()
@@ -129,15 +223,42 @@ namespace CarJam
                 return;
             }
 
-            if (HasNextLevel)
+            if (winReward != null) { winReward.Continue(); return; }
+            FMODAudioManager.Instance?.PlayClick();
+            CompleteWinProgression();
+        }
+
+        public void CompleteWinProgression()
+        {
+            if (!CanContinueWin) return;
+            if (CurrentLevelIndex < 9 && HasNextLevel)
             {
                 LoadNextLevel();
                 return;
             }
+            ReturnToHome();
+        }
 
-#if UNITY_EDITOR
-            UnityEditor.EditorApplication.isPlaying = false;
-#endif
+        public void ReturnToHome()
+        {
+            if (sceneLoadRequested)
+            {
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(homeSceneName) ||
+                !Application.CanStreamedLevelBeLoaded(homeSceneName))
+            {
+                Debug.LogError(
+                    $"[CarJam][LevelLoader] Home scene '{homeSceneName}' is not available in Build Settings.",
+                    this);
+                return;
+            }
+
+            sceneLoadRequested = true;
+            Time.timeScale = 1f;
+            LevelProgress.EndGameplaySession();
+            SceneManager.LoadScene(homeSceneName, LoadSceneMode.Single);
         }
 
         public void ClearLoadedLevel()
@@ -152,12 +273,14 @@ namespace CarJam
 
         private bool TryLoadLevelAtIndex(int levelIndex)
         {
-            if (levels == null || levelIndex < 0 || levelIndex >= levels.Count)
+            rewardReceipt = Guid.NewGuid().ToString("N");
+            rewardGranted = false;
+            if (levelIndex < 0 || levelIndex >= ConfiguredLevelCount)
             {
                 return Fail($"Level index {levelIndex} is outside the configured level list.");
             }
 
-            TextAsset levelJson = levels[levelIndex];
+            TextAsset levelJson = GetConfiguredLevel(levelIndex);
             if (levelJson == null)
             {
                 return Fail($"Level JSON reference at index {levelIndex} is missing.");
@@ -168,7 +291,7 @@ namespace CarJam
                 return false;
             }
 
-            if (!ValidateData(data) || !ValidateReferencesAndPrefabs(data.level))
+            if (!ValidateReferencesAndPrefabs(data.level))
             {
                 return false;
             }
@@ -176,19 +299,46 @@ namespace CarJam
             return SpawnAndInitialize(data);
         }
 
+        private TextAsset GetConfiguredLevel(int levelIndex)
+        {
+            if (levelCatalog != null)
+            {
+                return levelCatalog.GetLevel(levelIndex);
+            }
+
+            if (levels == null || levelIndex < 0 || levelIndex >= levels.Count)
+            {
+                return null;
+            }
+
+            return levels[levelIndex];
+        }
+
         private bool TryDeserializeLevel(TextAsset levelJson, out LevelData data)
         {
-            data = null;
-            if (string.IsNullOrWhiteSpace(levelJson.text))
+            if (TryParseLevelJson(levelJson.text, out data, out string error))
             {
-                return Fail($"Level JSON '{levelJson.name}' is empty.");
+                return true;
+            }
+
+            Debug.LogError($"[CarJam][LevelLoader] '{levelJson.name}': {error}", this);
+            return false;
+        }
+
+        public static bool TryParseLevelJson(string json, out LevelData data, out string error)
+        {
+            data = null;
+            error = null;
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return Invalid(out error, "Level JSON is empty.");
             }
 
             JObject root;
             try
             {
                 JToken token = JToken.Parse(
-                    levelJson.text,
+                    json,
                     new JsonLoadSettings
                     {
                         DuplicatePropertyNameHandling = DuplicatePropertyNameHandling.Error,
@@ -198,22 +348,20 @@ namespace CarJam
                 root = token as JObject;
                 if (root == null)
                 {
-                    return Fail("The JSON root must be an object.");
+                    return Invalid(out error, "The JSON root must be an object.");
                 }
             }
             catch (JsonException exception)
             {
-                return Fail($"JSON parsing failed: {exception.Message}");
+                return Invalid(out error, $"JSON parsing failed: {exception.Message}");
             }
 
             int? levelHint = TryReadInt(root["level"], out int parsedLevel)
                 ? parsedLevel
                 : (int?)null;
-            int? sizeHint = TryReadInt(root["size"], out int parsedSize) && parsedSize > 0
-                ? parsedSize
-                : (int?)null;
+            bool currentFormat = root.Property("diff") != null || root.Property("time") != null;
 
-            if (!ValidateRawJsonShape(root, levelHint, sizeHint))
+            if (!ValidateRawJsonShape(root, currentFormat, levelHint, out int size, out error))
             {
                 return false;
             }
@@ -227,36 +375,60 @@ namespace CarJam
                         NullValueHandling = NullValueHandling.Include
                     });
 
-                data = root.ToObject<LevelData>(serializer);
+                var level = new LevelData
+                {
+                    level = parsedLevel,
+                    diff = currentFormat ? root.Value<string>("diff") : "normal",
+                    size = size,
+                    timer = root[currentFormat ? "time" : "timer"].ToObject<float>(serializer),
+                    tutorial = !currentFormat && root.Property("tutorial") != null
+                        ? root.Value<bool>("tutorial")
+                        : parsedLevel == 1,
+                    map = root["map"].ToObject<List<CellData>>(serializer)
+                };
+
+                if (!ValidateData(level, currentFormat, out error))
+                {
+                    return false;
+                }
+
+                data = level;
+                return true;
             }
             catch (JsonException exception)
             {
-                return Fail(
+                return Invalid(out error,
                     $"JSON deserialization failed: {exception.Message}",
                     levelHint);
             }
             catch (Exception exception)
             {
-                return Fail(
+                return Invalid(out error,
                     $"Level data conversion failed: {exception.Message}",
                     levelHint);
             }
-
-            if (data == null)
-            {
-                return Fail("JSON deserialized to a null level.", levelHint);
-            }
-
-            return true;
         }
 
         private void HandleGameStateChanged(GameState state)
         {
             if (state == GameState.Won)
             {
+                LevelProgress.RecordWin(
+                    currentLevelIndex,
+                    ConfiguredLevelCount,
+                    HasNextLevel);
+
+                if (!rewardGranted)
+                {
+                    int previousGold = GoldInventory.Count;
+                    GoldInventory.GrantWin(rewardReceipt, LoadedLevel.diff);
+                    rewardGranted = true;
+                    if (winReward != null) winReward.Prepare(rewardReceipt, previousGold);
+                }
+
                 if (progressionButtonLabel != null)
                 {
-                    progressionButtonLabel.text = HasNextLevel ? "Next" : "Close";
+                    progressionButtonLabel.text = "Next";
                 }
 
                 SetProgressionUIVisible(true);
@@ -274,77 +446,84 @@ namespace CarJam
             }
         }
 
-        private bool ValidateRawJsonShape(
+        private static bool ValidateRawJsonShape(
             JObject root,
+            bool currentFormat,
             int? levelHint,
-            int? sizeHint)
+            out int size,
+            out string error)
         {
-            if (!HasExactlyFields(root, RootFields, RootFields, out string rootError))
+            size = 0;
+            error = null;
+            string[] requiredFields = currentFormat ? CurrentRootFields : RequiredLegacyRootFields;
+            string[] allowedFields = currentFormat ? CurrentRootFields : LegacyRootFields;
+            if (!HasExactlyFields(root, requiredFields, allowedFields, out string rootError))
             {
-                return Fail(rootError, levelHint);
+                return Invalid(out error, rootError, levelHint);
             }
 
-            if (!HasType(root["level"], JTokenType.Integer))
+            if (!levelHint.HasValue || levelHint.Value < 1)
             {
-                return Fail("Field 'level' must be an integer.", levelHint);
+                return Invalid(out error, "Field 'level' must be a positive 32-bit integer.", levelHint);
             }
 
-            if (!HasType(root["size"], JTokenType.Integer))
+            string timerField = currentFormat ? "time" : "timer";
+            JToken timerToken = root[timerField];
+            if (timerToken.Type != JTokenType.Integer && timerToken.Type != JTokenType.Float)
             {
-                return Fail("Field 'size' must be an integer.", levelHint);
-            }
-
-            JToken timerToken = root["timer"];
-            if (timerToken == null ||
-                (timerToken.Type != JTokenType.Integer && timerToken.Type != JTokenType.Float))
-            {
-                return Fail("Field 'timer' must be a number.", levelHint);
-            }
-
-            if (!HasType(root["tutorial"], JTokenType.Boolean))
-            {
-                return Fail("Field 'tutorial' must be a boolean.", levelHint);
-            }
-
-            JObject boosters = root["boosters"] as JObject;
-            if (boosters == null)
-            {
-                return Fail("Field 'boosters' must be an object.", levelHint);
-            }
-
-            if (!HasExactlyFields(
-                    boosters,
-                    BoosterFields,
-                    BoosterFields,
-                    out string boosterError))
-            {
-                return Fail($"Boosters: {boosterError}", levelHint);
-            }
-
-            for (int i = 0; i < BoosterFields.Length; i++)
-            {
-                string field = BoosterFields[i];
-                if (!HasType(boosters[field], JTokenType.Integer))
-                {
-                    return Fail($"Booster field '{field}' must be an integer.", levelHint);
-                }
+                return Invalid(out error, $"Field '{timerField}' must be a number.", levelHint);
             }
 
             JArray map = root["map"] as JArray;
             if (map == null)
             {
-                return Fail("Field 'map' must be an array.", levelHint);
+                return Invalid(out error, "Field 'map' must be an array.", levelHint);
+            }
+
+            if (currentFormat)
+            {
+                if (!HasType(root["diff"], JTokenType.String))
+                {
+                    return Invalid(out error, "Field 'diff' must be a string.", levelHint);
+                }
+
+                string difficulty = root.Value<string>("diff");
+                if (difficulty != "normal" && difficulty != "hard" && difficulty != "very hard")
+                {
+                    return Invalid(out error, "Field 'diff' must be 'normal', 'hard', or 'very hard'.", levelHint);
+                }
+
+                size = (int)Math.Sqrt(map.Count);
+                if (size == 0 || size * size != map.Count)
+                {
+                    return Invalid(out error, "Field 'map' must contain a non-empty square grid of cells.", levelHint);
+                }
+            }
+            else
+            {
+                if (!TryReadInt(root["size"], out size) || size <= 0)
+                {
+                    return Invalid(out error, "Field 'size' must be a positive 32-bit integer.", levelHint);
+                }
+
+                if (root.Property("tutorial") != null && !HasType(root["tutorial"], JTokenType.Boolean))
+                {
+                    return Invalid(out error, "Field 'tutorial' must be a boolean.", levelHint);
+                }
+
+                if (root.Property("boosters") != null && !ValidateLegacyBoosters(root["boosters"], levelHint, out error))
+                {
+                    return false;
+                }
             }
 
             for (int index = 0; index < map.Count; index++)
             {
-                Vector2Int? coordinate = sizeHint.HasValue
-                    ? IndexToCoordinate(index, sizeHint.Value)
-                    : (Vector2Int?)null;
+                Vector2Int coordinate = IndexToCoordinate(index, size);
                 JObject cell = map[index] as JObject;
                 if (cell == null)
                 {
-                    return Fail(
+                    return Invalid(out error,
                         "Cell must be an object.",
                         levelHint,
                         index,
@@ -357,12 +536,12 @@ namespace CarJam
                         CellFields,
                         out string cellError))
                 {
-                    return Fail(cellError, levelHint, index, coordinate);
+                    return Invalid(out error, cellError, levelHint, index, coordinate);
                 }
 
                 if (!HasType(cell["t"], JTokenType.String))
                 {
-                    return Fail(
+                    return Invalid(out error,
                         "Field 't' must be a string.",
                         levelHint,
                         index,
@@ -371,7 +550,7 @@ namespace CarJam
 
                 if (!HasType(cell["r"], JTokenType.Integer))
                 {
-                    return Fail(
+                    return Invalid(out error,
                         "Field 'r' must be an integer.",
                         levelHint,
                         index,
@@ -383,7 +562,7 @@ namespace CarJam
                     (objectToken.Type != JTokenType.Null &&
                      objectToken.Type != JTokenType.String))
                 {
-                    return Fail(
+                    return Invalid(out error,
                         "Field 'o' must be a string or null.",
                         levelHint,
                         index,
@@ -394,7 +573,7 @@ namespace CarJam
                 if (directionProperty != null &&
                     directionProperty.Value.Type != JTokenType.Integer)
                 {
-                    return Fail(
+                    return Invalid(out error,
                         "Optional field 'd' must be an integer when present.",
                         levelHint,
                         index,
@@ -403,7 +582,7 @@ namespace CarJam
 
                 if (!HasType(cell["props"], JTokenType.Object))
                 {
-                    return Fail(
+                    return Invalid(out error,
                         "Field 'props' must be an object.",
                         levelHint,
                         index,
@@ -414,37 +593,43 @@ namespace CarJam
             return true;
         }
 
-        private bool ValidateData(LevelData data)
+        private static bool ValidateLegacyBoosters(JToken token, int? levelHint, out string error)
         {
-            if (data.level < 1)
+            error = null;
+            if (!(token is JObject boosters))
             {
-                return Fail("Field 'level' must be at least 1.", data.level);
+                return Invalid(out error, "Field 'boosters' must be an object.", levelHint);
             }
 
-            if (data.size <= 0)
+            if (!HasExactlyFields(boosters, BoosterFields, BoosterFields, out string boosterError))
             {
-                return Fail("Field 'size' must be greater than 0.", data.level);
+                return Invalid(out error, $"Boosters: {boosterError}", levelHint);
             }
 
+            foreach (string field in BoosterFields)
+            {
+                if (!TryReadInt(boosters[field], out _))
+                {
+                    return Invalid(out error, $"Booster field '{field}' must be a 32-bit integer.", levelHint);
+                }
+            }
+
+            return true;
+        }
+
+        private static bool ValidateData(LevelData data, bool currentFormat, out string error)
+        {
+            error = null;
             if (data.timer <= 0f || float.IsNaN(data.timer) || float.IsInfinity(data.timer))
             {
-                return Fail("Field 'timer' must be a finite number greater than 0.", data.level);
-            }
-
-            if (data.boosters == null)
-            {
-                return Fail("Field 'boosters' is required.", data.level);
-            }
-
-            if (data.map == null)
-            {
-                return Fail("Field 'map' is required.", data.level);
+                string field = currentFormat ? "time" : "timer";
+                return Invalid(out error, $"Field '{field}' must be a finite number greater than 0.", data.level);
             }
 
             long expectedCellCount = (long)data.size * data.size;
             if (expectedCellCount > int.MaxValue || data.map.Count != expectedCellCount)
             {
-                return Fail(
+                return Invalid(out error,
                     $"Map must contain exactly size * size cells " +
                     $"({expectedCellCount}); found {data.map.Count}.",
                     data.level);
@@ -458,12 +643,12 @@ namespace CarJam
                 Vector2Int coordinate = IndexToCoordinate(index, data.size);
                 if (cell == null)
                 {
-                    return Fail("Cell is null.", data.level, index, coordinate);
+                    return Invalid(out error, "Cell is null.", data.level, index, coordinate);
                 }
 
                 if (cell.t != "I" && cell.t != "L" && cell.t != "T" && cell.t != "+")
                 {
-                    return Fail(
+                    return Invalid(out error,
                         $"Unsupported road type '{cell.t ?? "null"}'. " +
                         "Supported values are I, L, T, and +.",
                         data.level,
@@ -473,7 +658,7 @@ namespace CarJam
 
                 if (cell.r < 0 || cell.r > 3)
                 {
-                    return Fail(
+                    return Invalid(out error,
                         $"Road rotation 'r' must be between 0 and 3; found {cell.r}.",
                         data.level,
                         index,
@@ -482,16 +667,34 @@ namespace CarJam
 
                 if (cell.props == null)
                 {
-                    return Fail(
+                    return Invalid(out error,
                         "Field 'props' is required and must be an object.",
                         data.level,
                         index,
                         coordinate);
                 }
 
+                if (cell.props.TryGetValue("lock", out JToken lockToken) && lockToken.Type != JTokenType.Boolean)
+                    return Invalid(out error, "props.lock must be a boolean.", data.level, index, coordinate);
+
+                if (cell.props.TryGetValue("color", out JToken colorToken))
+                {
+                    if ((cell.o != "vehicle" && cell.o != "home") || !TryReadInt(colorToken, out int colorId) ||
+                        colorId < (cell.o == "home" ? -1 : 0) || colorId >= CarVisualController.PaletteCount)
+                        return Invalid(out error, "props.color must be a valid vehicle/home palette index; -1 is allowed only for a shared home.", data.level, index, coordinate);
+                }
+
+                if (cell.props.TryGetValue("leak", out JToken leakToken) &&
+                    (cell.o != "vehicle" || leakToken.Type != JTokenType.Boolean))
+                    return Invalid(out error, "props.leak must be a boolean on a vehicle cell.", data.level, index, coordinate);
+
+                if (cell.props.TryGetValue("timer", out JToken bombToken) && bombToken.Type != JTokenType.Null &&
+                    (cell.o != "vehicle" || !TryReadInt(bombToken, out int bombSteps) || bombSteps < 0))
+                    return Invalid(out error, "vehicle props.timer must be a non-negative integer step budget or null.", data.level, index, coordinate);
+
                 if (cell.d.HasValue && (cell.d.Value < 0 || cell.d.Value > 3))
                 {
-                    return Fail(
+                    return Invalid(out error,
                         $"Object orientation 'd' must be between 0 and 3; found {cell.d.Value}.",
                         data.level,
                         index,
@@ -500,7 +703,7 @@ namespace CarJam
 
                 if (cell.o != "vehicle" && cell.d.HasValue)
                 {
-                    return Fail(
+                    return Invalid(out error,
                         "Field 'd' is only supported for a vehicle cell in this loader.",
                         data.level,
                         index,
@@ -519,23 +722,41 @@ namespace CarJam
                     case "rock":
                         break;
 
-                    case "vehicle":
-                        if (!cell.d.HasValue)
+                    case "portal-in":
+                    case "portal-out":
+                        if (!TryReadInt(cell.props["id"], out int portalId) || portalId < 0)
+                            return Invalid(out error, "Portal props.id must be a non-negative integer.", data.level, index, coordinate);
+                        int inputs = 0, outputs = 0;
+                        foreach (CellData other in data.map)
                         {
-                            return Fail(
-                                "A vehicle cell requires orientation field 'd'.",
-                                data.level,
-                                index,
-                                coordinate);
+                            if (other?.props == null || !TryReadInt(other.props["id"], out int otherId) || otherId != portalId) continue;
+                            if (other.o == "portal-in") inputs++;
+                            if (other.o == "portal-out") outputs++;
                         }
+                        if (inputs != 1 || outputs != 1)
+                            return Invalid(out error, "Each portal ID requires exactly one entrance and one exit.", data.level, index, coordinate);
+                        break;
 
+                    case "button":
+                    case "gate":
+                        if (!TryReadInt(cell.props["id"], out int doorId) || doorId < 0)
+                            return Invalid(out error, "Button/gate props.id must be a non-negative integer.", data.level, index, coordinate);
+                        string counterpart = cell.o == "gate" ? "button" : "gate";
+                        if (!data.map.Exists(other => other != null && other.o == counterpart && other.props != null &&
+                            TryReadInt(other.props["id"], out int otherId) && otherId == doorId))
+                            return Invalid(out error, "Each button/gate ID requires a matching button and gate.", data.level, index, coordinate);
+                        break;
+
+                    case "vehicle":
+                        // Older exports may omit d. Zero aligns the car with its road's rotation.
+                        cell.d ??= 0;
                         vehicleCount++;
                         break;
 
                     default:
-                        return Fail(
+                        return Invalid(out error,
                             $"Object '{cell.o}' is not implemented by this loader. " +
-                            "Supported values are null, home, rock, and vehicle.",
+                            "Supported values are null, home, rock, vehicle, portal-in, portal-out, button and gate.",
                             data.level,
                             index,
                             coordinate);
@@ -544,16 +765,32 @@ namespace CarJam
 
             if (homeCount == 0)
             {
-                return Fail(
+                return Invalid(out error,
                     "The current gameplay core requires at least one home cell.",
                     data.level);
             }
 
             if (vehicleCount == 0)
             {
-                return Fail(
+                return Invalid(out error,
                     "The current gameplay core requires at least one vehicle cell.",
                     data.level);
+            }
+
+            int paletteIndex = 0;
+            foreach (CellData vehicle in data.map)
+            {
+                if (vehicle.o != "vehicle") continue;
+                int color = vehicle.props.Value<int?>("color") ?? paletteIndex % CarVisualController.PaletteCount;
+                paletteIndex++;
+                bool found = false;
+                foreach (CellData home in data.map)
+                {
+                    if (home.o != "home") continue;
+                    int accepted = home.props.Value<int?>("color") ?? -1;
+                    if (accepted < 0 || accepted == color) { found = true; break; }
+                }
+                if (!found) return Invalid(out error, $"Vehicle color {color} has no matching or shared home.", data.level);
             }
 
             return true;
@@ -815,11 +1052,26 @@ namespace CarJam
 
         private bool SpawnAndInitialize(LevelData data)
         {
+            if (data.map.Exists(c => c.o == "portal-in" || c.o == "portal-out") &&
+                (portalPrefab == null || portalPrefab.GetComponent<PortalTile>() == null))
+                return Fail("Portal prefab is missing or has no PortalTile component.", data.level);
+            foreach (CellData cell in data.map)
+            {
+                GameObject mechanicPrefab = cell.o == "button" ? roadButtonPrefab : cell.o == "gate" ? doorPrefab : null;
+                if ((cell.o == "button" || cell.o == "gate") &&
+                    (mechanicPrefab == null || mechanicPrefab.GetComponent<DoorButtonTile>() == null))
+                    return Fail("Button/door prefab is missing its DoorButtonTile component.", data.level);
+                if (cell.props.Value<bool?>("lock") == true &&
+                    (lockedRoadPrefab == null || lockedRoadPrefab.GetComponent<DoorButtonTile>() == null))
+                    return Fail("Locked road prefab is missing its DoorButtonTile component.", data.level);
+            }
             ClearLoadedLevel();
 
             RoadTile[] spawnedTiles = new RoadTile[data.map.Count];
             List<RuntimeVehicle> runtimeVehicles = new List<RuntimeVehicle>();
             List<CarController> runtimeCars = new List<CarController>();
+            var portalInputs = new Dictionary<int, PortalTile>();
+            var portalOutputs = new Dictionary<int, PortalTile>();
             int currentIndex = -1;
             Vector2Int? currentCoordinate = null;
             float centerOffset = (data.size - 1) * 0.5f;
@@ -865,7 +1117,40 @@ namespace CarJam
                     }
 
                     spawnedTiles[index] = tile;
+                    bool mechanicLocked = cell.props.Value<bool?>("lock") == true;
+                    tile.ConfigureMechanicLock(mechanicLocked);
+                    if (mechanicLocked)
+                        Instantiate(lockedRoadPrefab, tile.transform, false).GetComponent<DoorButtonTile>()
+                            .Configure(tile, gameManager, DoorButtonKind.Lock, 0);
+                    if (cell.o == "button" || cell.o == "gate")
+                        Instantiate(cell.o == "button" ? roadButtonPrefab : doorPrefab, tile.transform, false)
+                            .GetComponent<DoorButtonTile>().Configure(tile, gameManager,
+                                cell.o == "button" ? DoorButtonKind.Button : DoorButtonKind.Door, cell.props.Value<int>("id"));
+                    if (cell.o == "home") tile.HomeGoal.ConfigureColor(cell.props.Value<int?>("color") ?? -1);
+                    if (cell.o == "portal-in" || cell.o == "portal-out")
+                    {
+                        PortalTile portal = Instantiate(portalPrefab, tile.transform, false).GetComponent<PortalTile>();
+                        int id = cell.props.Value<int>("id"); bool entrance = cell.o == "portal-in";
+                        portal.Configure(tile, id, entrance);
+                        (entrance ? portalInputs : portalOutputs).Add(id, portal);
+                    }
                 }
+
+                var portalIds = new List<int>(portalInputs.Keys); portalIds.Sort();
+                for (int pairIndex = 0; pairIndex < portalIds.Count; pairIndex++)
+                {
+                    int id = portalIds[pairIndex];
+                    portalInputs[id].PairWith(portalOutputs[id]);
+                    portalInputs[id].ConfigureAppearance(pairIndex);
+                    portalOutputs[id].ConfigureAppearance(pairIndex);
+                }
+
+                var channelIds = new List<int>();
+                foreach (RoadTile road in spawnedTiles)
+                    if (road.Mechanic != null && !channelIds.Contains(road.Mechanic.Id)) channelIds.Add(road.Mechanic.Id);
+                channelIds.Sort();
+                foreach (RoadTile road in spawnedTiles)
+                    if (road.Mechanic != null) road.Mechanic.ConfigureChannelColor(channelIds.IndexOf(road.Mechanic.Id));
 
                 int vehicleIndex = 0;
                 for (int index = 0; index < data.map.Count; index++)
@@ -898,6 +1183,9 @@ namespace CarJam
                     CarController car = carObject.GetComponent<CarController>();
                     runtimeVehicles.Add(
                         new RuntimeVehicle(car, spawnObject.transform));
+                    car.ConfigureColor(cell.props.Value<int?>("color") ?? runtimeCars.Count % CarVisualController.PaletteCount);
+                    car.ConfigureOilLeak(cell.props.Value<bool?>("leak") ?? false);
+                    car.ConfigureBomb(cell.props.Value<int?>("timer") ?? 0);
                     runtimeCars.Add(car);
                     vehicleIndex++;
                 }
@@ -1027,6 +1315,18 @@ namespace CarJam
             int? index = null,
             Vector2Int? coordinate = null)
         {
+            Invalid(out string error, reason, level, index, coordinate);
+            Debug.LogError($"[CarJam][LevelLoader] {error}", this);
+            return false;
+        }
+
+        private static bool Invalid(
+            out string error,
+            string reason,
+            int? level = null,
+            int? index = null,
+            Vector2Int? coordinate = null)
+        {
             string context = $"Level {(level.HasValue ? level.Value.ToString() : "unknown")}";
             if (index.HasValue)
             {
@@ -1038,7 +1338,7 @@ namespace CarJam
                 context += $", coordinate ({coordinate.Value.x},{coordinate.Value.y})";
             }
 
-            Debug.LogError($"[CarJam][LevelLoader] {context}: {reason}", this);
+            error = $"{context}: {reason}";
             return false;
         }
 
@@ -1079,7 +1379,7 @@ namespace CarJam
 
                 if (!allowed)
                 {
-                    error = $"Unknown field '{property.Name}' is not part of schema v1.";
+                    error = $"Unknown field '{property.Name}'.";
                     return false;
                 }
             }
