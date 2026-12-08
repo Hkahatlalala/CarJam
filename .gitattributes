@@ -171,3 +171,6 @@ Packages/packages-lock.json linguist-generated
 LightingData.asset     binary
 
 Assets/TutorialInfo/Icons/URP.png -filter -diff -merge -text
+
+# Keep the FMOD handoff ZIP directly downloadable from GitHub archives.
+FMOD/CarJam_FMOD_Studio.zip -filter -diff -merge -text

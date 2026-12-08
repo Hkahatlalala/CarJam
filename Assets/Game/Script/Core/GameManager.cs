@@ -50,6 +50,7 @@ namespace CarJam
         private ShowLineBooster showLineBooster;
         private Coroutine startCarsRoutine;
         private Coroutine resetRoutine;
+        private CrashFlashOverlay crashFlash;
         private InputAction boardPress;
         private readonly Queue<Vector2> pendingBoardPresses = new Queue<Vector2>();
 
@@ -64,6 +65,7 @@ namespace CarJam
 
         private void OnDisable()
         {
+            crashFlash?.Clear();
             boardPress?.Dispose();
             boardPress = null;
             pendingBoardPresses.Clear();
@@ -97,6 +99,8 @@ namespace CarJam
 
         private void Awake()
         {
+            crashFlash = GetComponent<CrashFlashOverlay>();
+            if (crashFlash == null) crashFlash = gameObject.AddComponent<CrashFlashOverlay>();
             bigRoadBooster = GetComponent<BigRoadBooster>();
             showLineBooster = GetComponent<ShowLineBooster>();
             OilLeaks = GetComponent<OilLeakSystem>();
@@ -312,6 +316,8 @@ namespace CarJam
                 resetRoutine = null;
             }
 
+            crashFlash?.Clear();
+
             for (int i = 0; i < cars.Count; i++)
             {
                 if (cars[i] != null)
@@ -395,6 +401,7 @@ namespace CarJam
 
         private void CompleteWin()
         {
+            crashFlash?.Clear();
             carsAreDriving = false;
             for (int i = 0; i < cars.Count; i++)
             {
@@ -635,10 +642,14 @@ namespace CarJam
 
         private IEnumerator ResetAfterDelay()
         {
-            if (resetDelaySeconds > 0f)
+            float startedAt = Time.time;
+            if (crashFlash != null) yield return crashFlash.Pulse();
+            float remainingDelay = Mathf.Max(0f, resetDelaySeconds - (Time.time - startedAt));
+            if (remainingDelay > 0f)
             {
-                yield return new WaitForSeconds(resetDelaySeconds);
+                yield return new WaitForSeconds(remainingDelay);
             }
+            while (IsPaused) yield return null;
 
             for (int i = 0; i < cars.Count; i++)
             {

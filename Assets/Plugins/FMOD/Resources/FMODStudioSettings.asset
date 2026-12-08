@@ -599,8 +599,8 @@ MonoBehaviour:
   switchSettingsMigration: 1
   HasSourceProject: 1
   HasPlatforms: 1
-  sourceProjectPath: ../../Fmod/CarJam/CarJam.fspro
-  sourceBankPath: ../../Fmod/CarJam/Build
+  sourceProjectPath: FMOD/CarJam/CarJam.fspro
+  sourceBankPath: FMOD/CarJam/Build
   sourceBankPathUnformatted: 
   BankRefreshCooldown: 5
   ShowBankRefreshWindow: 1

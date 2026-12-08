@@ -19,7 +19,8 @@ namespace CarJamEditor
     public static class CarJamSubmissionBuild
     {
         public const string PackageId = "com.carjam.student";
-        public const string Version = "1.0.1";
+        public const string Version = "1.0.2";
+        public const int VersionCode = 102;
         public static readonly string[] Scenes = {
             "Assets/Game/Scenes/Loading.unity", "Assets/Game/Scenes/HomeScreen.unity", "Assets/Game/Scenes/MainGame.unity" };
         private static string Output => Environment.GetEnvironmentVariable("CARJAM_SUBMISSION_DIR") ?? Path.GetFullPath("Builds/Submission_2026-12-08");
@@ -93,11 +94,10 @@ namespace CarJamEditor
 
         private static void Configure()
         {
-            PlayerSettings.companyName = "CarJam";
-            PlayerSettings.productName = "CarJam";
+            // Keep the user's current Company, Product and icon selections.
             PlayerSettings.bundleVersion = Version;
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PackageId);
-            PlayerSettings.Android.bundleVersionCode = 101;
+            PlayerSettings.Android.bundleVersionCode = VersionCode;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
             PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel35;
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -105,8 +105,6 @@ namespace CarJamEditor
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.Portrait;
             PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
             PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
-            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Game/Art/UI/HomeSkin/HomeRoadCar.png");
-            if (icon != null) PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
             EditorUserBuildSettings.development = false;
             EditorUserBuildSettings.connectProfiler = false;
             EditorUserBuildSettings.allowDebugging = false;
@@ -121,7 +119,7 @@ namespace CarJamEditor
             ValidateProject(); Configure();
             string apk = Path.Combine(Output, "CarJam_" + Version + "_Submission_2026-12-08.apk");
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = Scenes, target = BuildTarget.Android, locationPathName = apk, options = BuildOptions.DetailedBuildReport });
-            File.WriteAllText(Path.Combine(Output, "BuildSummary.txt"), report.summary.result + "\nAPK bytes: " + (File.Exists(apk) ? new FileInfo(apk).Length : 0) + "\nReported build-output bytes: " + report.summary.totalSize + "\nErrors: " + report.summary.totalErrors + "\nWarnings: " + report.summary.totalWarnings + "\nDuration: " + report.summary.totalTime + "\nPackage: " + PackageId + "\nVersion: " + Version + " (101)\nABI: ARM64\nBackend: IL2CPP\nDevelopment: false");
+            File.WriteAllText(Path.Combine(Output, "BuildSummary.txt"), report.summary.result + "\nAPK bytes: " + (File.Exists(apk) ? new FileInfo(apk).Length : 0) + "\nReported build-output bytes: " + report.summary.totalSize + "\nErrors: " + report.summary.totalErrors + "\nWarnings: " + report.summary.totalWarnings + "\nDuration: " + report.summary.totalTime + "\nPackage: " + PackageId + "\nVersion: " + Version + " (" + VersionCode + ")\nABI: ARM64\nBackend: IL2CPP\nDevelopment: false");
             var messages = new List<string>();
             foreach (BuildStep step in report.steps) foreach (BuildStepMessage message in step.messages)
                 if (message.type == LogType.Error || message.type == LogType.Warning || message.type == LogType.Exception) messages.Add(step.name + ": " + message.type + ": " + message.content);
