@@ -184,12 +184,12 @@ namespace CarJam
             Text(tag.rectTransform, "Label", "Starter Pack", 0, 0, 150, 38, 22, "#FFF7E6", "#931410");
             var badge = Box(starter, "Discount", 186, -16, 54, 54, "#FF7A3A", "#E0281C", 27, 3, Cream, 0, null, 1, UiRoundedBox.Shape.Ellipse);
             badge.rectTransform.localEulerAngles = new Vector3(0, 0, 15);
-            Text(badge.rectTransform, "Label", "-90%", 0, 0, 54, 54, 16, "#FFFFFF", "#931410");
+            Text(badge.rectTransform, "Label", "-90%", 0, 0, 54, 54, 16, "#FFFFFF", "#000000");
             Box(starter, "InsetHearts", 12, 64, 70, 128, "#0A1E5A", null, 16, 0, null, 0, null, .35f);
-            Icon(starter, "ic_infinite_heart", 18, 80, 58, 52); Text(starter, "Time", "1h", 12, 138, 70, 30, 22, "#FFFFFF", "#4A1585");
+            Icon(starter, "ic_infinite_heart", 18, 80, 58, 52); Text(starter, "Time", "1h", 12, 138, 70, 30, 22, "#FFFFFF", "#000000");
             Box(starter, "InsetItems", 90, 64, 112, 128, "#0A1E5A", null, 16, 0, null, 0, null, .35f);
             Item(starter, "booster_bigroad", 100, 76, 44, 44, "x1"); Item(starter, "booster_showline", 150, 76, 44, 44, "x1"); Item(starter, "ic_heart", 126, 132, 40, 34, "x1");
-            Icon(starter, "ic_coins", 220, 36, 120, 96); Text(starter, "Coins", "1,000", 216, 126, 128, 32, 26, "#FFFFFF", "#C77A00");
+            Icon(starter, "ic_coins", 220, 36, 120, 96); Text(starter, "Coins", "1,000", 216, 126, 128, 32, 26, "#FFFFFF", "#000000");
             BuyButton(starter, 212, 160, 140, 40, 22, "Starter Pack", "ic_coins", StarterPrice, () => Claim("Starter Pack", 1000, 1, 1, 1, 3600));
             y += 226;
 
@@ -198,8 +198,8 @@ namespace CarJam
             var best = Box(mega, "Best", -34, 10, 130, 26, "#FF5A4E", "#D3231C", 0, 2, Cream);
             best.rectTransform.localEulerAngles = new Vector3(0, 0, 38);
             Text(best.rectTransform, "Label", "BEST", 0, 0, 130, 26, 16, "#FFFFFF", "#931410");
-            Icon(mega, "ic_coins", 36, 10, 140, 106); Text(mega, "Coins", "10,000", 26, 98, 160, 34, 28, "#FFFFFF", "#C77A00");
-            Icon(mega, "ic_infinite_heart", 248, 10, 56, 50); Text(mega, "Time", "24h", 272, 46, 50, 24, 18, "#FFFFFF", "#B3121C");
+            Icon(mega, "ic_coins", 36, 10, 140, 106); Text(mega, "Coins", "10,000", 26, 98, 160, 34, 28, "#FFFFFF", "#000000");
+            Icon(mega, "ic_infinite_heart", 248, 10, 56, 50); Text(mega, "Time", "24h", 272, 46, 50, 24, 18, "#FFFFFF", "#000000");
             Item(mega, "booster_bigroad", 196, 72, 44, 44, "x5"); Item(mega, "booster_showline", 252, 72, 44, 44, "x5"); Item(mega, "ic_heart", 306, 74, 40, 36, "x5");
             var bar = Box(mega, "Footer", 0, 138, 366, 72, "#3F86F5", "#1448D0").rectTransform;
             Box(bar, "Line", 0, 0, 366, 3, Cream);
@@ -216,7 +216,7 @@ namespace CarJam
                 var card = Box(c, "Coins" + amount, x, yy, 118, 176, "#3F86F5", "#1448D0", 24, 4, Cream, 6, "#00000059").rectTransform;
                 var face = Box(card, "Face", 6, 6, 98, 104, "#FFF4E2", "#F5E1B8", 14).rectTransform;
                 Icon(face, i == 0 ? "ic_coin" : "ic_coins", 49 - 46 * sc, 8 + (1 - sc) * 30, 92 * sc, 80 * sc);
-                Text(face, "Amount", amount.ToString("N0"), 0, 72, 98, 28, 22, "#FFFFFF", "#C77A00");
+                Text(face, "Amount", amount.ToString("N0"), 0, 72, 98, 28, 22, "#FFFFFF", "#000000");
                 BuyButton(card, 8, 120, 94, 38, 18, amount.ToString("N0") + " Coins", coinIcon, price, () => Claim(amount.ToString("N0") + " coins", amount, 0, 0, 0, 0));
             }
             TitleBand(page, "Shop");
@@ -234,7 +234,7 @@ namespace CarJam
         private void Item(RectTransform parent, string sprite, float x, float y, float w, float h, string quantity)
         {
             Icon(parent, sprite, x, y, w, h);
-            Text(parent, "Qty", quantity, x + w - 22, y + h - 16, 32, 20, 15, "#FFFFFF", "#16306A");
+            Text(parent, "Qty", quantity, x + w - 22, y + h - 16, 32, 20, 15, "#FFFFFF", "#000000");
         }
 
         private void BuyButton(RectTransform parent, float x, float y, float w, float h, float size, string title, string icon, string price, System.Action action)
@@ -279,7 +279,7 @@ namespace CarJam
                 Click(tab.rectTransform, () => { rankTab = index; RefreshRank(); });
             }
             var timer = Box(page, "Timer", 56, 160 + t, 110, 26, "#FF5A4E", "#D3231C", 13, 2, Cream).rectTransform;
-            Icon(timer, "clock", 4, 2, 22, 22); Text(timer, "Label", "2d 14h", 28, 0, 80, 26, 17, "#FFFFFF", "#931410", TextAlignmentOptions.Left);
+            Icon(timer, "clock", 4, 2, 22, 22); Text(timer, "Label", "2d 14h", 28, 0, 80, 26, 17, "#FFFFFF", "#000000", TextAlignmentOptions.Left);
             Box(page, "FilterBar", 10, 198 + t, 392, 58, "#3C0A6E", null, 22, 3, Cream, 0, null, .45f);
             string[] filters = { "Global", "Country", "Hall of Fame" };
             for (int i = 0; i < filters.Length; i++)
@@ -342,16 +342,16 @@ namespace CarJam
                 var outer = Box(row, "Medal", 10, 11, 40, 44, m[0], m[1], 0, 0, null, 0, null, 1, UiRoundedBox.Shape.Hexagon);
                 outer.rectTransform.localEulerAngles = new Vector3(0, 0, 90);
                 outer.rectTransform.pivot = new Vector2(.5f, .5f); outer.rectTransform.anchoredPosition = new Vector2(30, -33); outer.rectTransform.sizeDelta = new Vector2(44, 40);
-                Text(row, "Rank", rank.ToString(), 10, 11, 40, 44, 22, "#FFFFFF", m[2]);
+                Text(row, "Rank", rank.ToString(), 10, 11, 40, 44, 22, "#FFFFFF", "#000000");
             }
-            else Text(row, "Rank", rank.ToString(), 2, 0, 56, 62, rank < 100 ? 24 : 19, you ? "#FFF7E6" : "#16306A", you ? "#2B7A10" : null);
+            else Text(row, "Rank", rank.ToString(), 2, 0, 56, 62, rank < 100 ? 24 : 19, you ? "#FFF7E6" : "#16306A", you ? "#000000" : null);
             Avatar(row, avatar, background, 60, 5, 54);
             Text(row, "Name", name, 124, 4, 170, 30, 21, you ? "#0E3A06" : "#16306A", null, TextAlignmentOptions.Left);
             Icon(row, "pf_shield", 124, 35, 20, 22);
             Text(row, "Team", team, 148, 34, 150, 24, 15, you ? "#2B5E12" : "#9A6A3A", null, TextAlignmentOptions.Left);
             Text(row, "LevelLabel", rankTab == 1 ? "Score" : "Level", 292, 2, 82, 22, 14, you ? "#0E3A06" : "#9A6A3A");
             var value = Box(row, "Level", 292, 27, 82, 30, you ? "#1E5A0A" : "#E2D2AE", null, 12, 0, null, 0, null, you ? .5f : 1).rectTransform;
-            Text(value, "Value", level.ToString(), 0, 0, 82, 30, 20, you ? "#FFFFFF" : "#16306A", you ? "#0E3A06" : null);
+            Text(value, "Value", level.ToString(), 0, 0, 82, 30, 20, you ? "#FFFFFF" : "#16306A", you ? "#000000" : null);
         }
 
         private void Avatar(RectTransform parent, int avatar, string background, float x, float y, float size)
@@ -497,7 +497,7 @@ namespace CarJam
             var stars = Box(page, "StarCounter", 326, 34 + t, 72, 72, "#1E6BE0", "#0E1C4A", 36, 4, "#6FD8FF", 0, null, 1, UiRoundedBox.Shape.Ellipse).rectTransform;
             Icon(stars, "star", 12, 10, 48, 48);
             var starCount = Box(page, "StarCount", 330, 90 + t, 64, 24, "#6FD8FF", "#1E9BE8", 12, 2, Cream).rectTransform;
-            Text(starCount, "Value", "0", 0, 0, 64, 24, 18, "#FFFFFF", "#0B4DA8");
+            Text(starCount, "Value", "0", 0, 0, 64, 24, 18, "#FFFFFF", "#000000");
             var plate = Box(page, "TitlePlate", 66, 132 + t, 280, 96, "#5CCB3A", "#1E7A10", 28, 5, "#FFD54A", 8, "#00000059").rectTransform;
             Text(plate, "Season", "Season 1", 0, 6, 280, 34, 26, "#FFF7E6", "#0E4A06");
             Text(plate, "Title", "CAR COLLECTION", 0, 40, 280, 44, 32, "#FFE07A", "#7A3A05");
@@ -511,7 +511,7 @@ namespace CarJam
             Icon(page, "booster_bigroad", 268, p + 16, 46, 48); Icon(page, "booster_showline", 290, p + 22, 42, 44); Ribbon(page, 258, p + 56, "x3");
             var bar = Box(page, "Progress", 52, p + 94, 310, 30, "#16306A", null, 15, 3, "#FFB23A", 3, "#00000059").rectTransform;
             Box(bar, "Fill", 3, 3, 6, 24, "#7EDB3C", "#3CA21A", 10);
-            Text(bar, "Value", "2/135", 0, 0, 310, 30, 20, "#FFF7E6", "#0B1A44");
+            Text(bar, "Value", "2/135", 0, 0, 310, 30, 20, "#FFF7E6", "#000000");
             var prize = Box(page, "GrandPrize", 126, p + 80, 160, 24, "#FFD54A", "#F5A51A", 12, 2, Cream).rectTransform;
             Text(prize, "Label", "Grand Prize", 0, 0, 160, 24, 17, "#7A3A05");
             var card = Box(page, "CardIcon", 16, p + 82, 48, 56, "#F4F0FF", "#D8CCF5", 10, 3, Cream, 3, "#00000059").rectTransform;
@@ -520,7 +520,7 @@ namespace CarJam
             float grid = p + 148;
             Box(page, "GridBackground", 0, grid, Width, height - grid, "#16306A", "#0B1A44");
             var timer = Box(page, "Timer", 150, p + 130, 112, 30, "#8A1020", "#6E0C1A", 15, 2, "#FFD54A").rectTransform;
-            Icon(timer, "clock", 8, 4, 22, 22); Text(timer, "Label", "52d 14h", 34, 0, 76, 30, 18, "#FFFFFF", "#4A0610", TextAlignmentOptions.Left);
+            Icon(timer, "clock", 8, 4, 22, 22); Text(timer, "Label", "52d 14h", 34, 0, 76, 30, 18, "#FFFFFF", "#000000", TextAlignmentOptions.Left);
 
             var albums = Scroll(page, "AlbumScroll", grid + 18, 3 * 172);
             for (int i = 0; i < Albums.Length; i++)
@@ -535,9 +535,9 @@ namespace CarJam
                 var label = Box(album, "Label", 12, 86, 108, 32, a.top, a.bottom, 12, 3, Cream, 3, "#00000059").rectTransform;
                 Text(label, "Name", a.name, 0, 0, 108, 32, 20, "#FFF7E6", "#0B1A44");
                 var progress = Box(album, "Progress", 10, 126, 96, 26, "#16306A", null, 13, 2, "#4FA8FF").rectTransform;
-                Text(progress, "Value", "0/9", 0, 0, 80, 26, 18, "#FFFFFF");
+                Text(progress, "Value", "0/9", 0, 0, 80, 26, 18, "#FFFFFF", "#000000");
                 Icon(album, a.reward, 88, 116, 40, 36);
-                Text(album, "Reward", a.value, 92, 134, 40, 20, 15, "#FFFFFF", "#16306A");
+                Text(album, "Reward", a.value, 92, 134, 40, 20, 15, "#FFFFFF", "#000000");
                 string albumName = a.name;
                 Click(album, () => ShowToast(albumName + " album: 0/9 cards"));
             }
