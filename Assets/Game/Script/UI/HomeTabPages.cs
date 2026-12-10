@@ -24,7 +24,7 @@ namespace CarJam
         private HomeMenuView menu;
         private LevelCatalog catalog;
         private TMP_FontAsset font;
-        private RectTransform root, toast;
+        private RectTransform root, toast, confirm;
         private TMP_Text toastText;
         private Coroutine toastRoutine;
         private readonly Dictionary<string, RectTransform> pages = new Dictionary<string, RectTransform>();
@@ -35,7 +35,20 @@ namespace CarJam
         private int garageFilter, rankTab, rankFilter;
         private string lastState;
 
+        // Shown on the Buy buttons. Exam build: nothing is charged, confirming a purchase just grants the pack.
+        private const string StarterPrice = "$0.99", MegaPrice = "$9.99";
+        private static readonly string[] CoinPrices = { "$0.99", "$1.99", "$2.99", "$4.99", "$8.99", "$14.99" };
+
         public bool IsOpen => current != null;
+        public bool IsConfirmOpen => confirm != null && confirm.gameObject.activeSelf;
+
+        /// <summary>Android back: closes the purchase confirmation first. Returns true when it handled the press.</summary>
+        public bool HandleBack()
+        {
+            if (!IsConfirmOpen) return false;
+            CloseConfirm();
+            return true;
+        }
         public string Current => current;
 
         public void Initialize(HomeMenuView owner, LevelCatalog levels)
@@ -51,6 +64,7 @@ namespace CarJam
         {
             if (System.Array.IndexOf(Tabs, tab) < 0) { Hide(); return; }
             current = tab;
+            CloseConfirm();
             EnsureBuilt();
             foreach (var pair in pages) pair.Value.gameObject.SetActive(pair.Key == tab);
             root.gameObject.SetActive(true);
@@ -60,6 +74,7 @@ namespace CarJam
         public void Hide()
         {
             current = null;
+            CloseConfirm();
             if (root != null) root.gameObject.SetActive(false);
         }
 
@@ -83,7 +98,7 @@ namespace CarJam
         private void Rebuild()
         {
             if (root != null) Destroy(root.gameObject);
-            pages.Clear();
+            pages.Clear(); confirm = null;
             if (layout == null) layout = GetComponent<HomeSkinLayout>();
             Rect screen = layout != null && layout.ScreenBounds.width > 0 ? layout.ScreenBounds : ((RectTransform)transform).rect;
             Rect safe = layout != null && layout.SafeBounds.width > 0 ? layout.SafeBounds : screen;
@@ -175,7 +190,7 @@ namespace CarJam
             Box(starter, "InsetItems", 90, 64, 112, 128, "#0A1E5A", null, 16, 0, null, 0, null, .35f);
             Item(starter, "booster_bigroad", 100, 76, 44, 44, "x1"); Item(starter, "booster_showline", 150, 76, 44, 44, "x1"); Item(starter, "ic_heart", 126, 132, 40, 34, "x1");
             Icon(starter, "ic_coins", 220, 36, 120, 96); Text(starter, "Coins", "1,000", 216, 126, 128, 32, 26, "#FFFFFF", "#C77A00");
-            BuyButton(starter, 212, 160, 140, 40, 22, () => Claim("Starter Pack", 1000, 1, 1, 1, 3600));
+            BuyButton(starter, 212, 160, 140, 40, 22, "Starter Pack", "ic_coins", StarterPrice, () => Claim("Starter Pack", 1000, 1, 1, 1, 3600));
             y += 226;
 
             var mega = Box(c, "MegaPack", 23, y, 366, 206, "#FFF4E2", "#F5E1B8", 24, 4, "#FFD54A", 6, "#00000059").rectTransform;
@@ -189,20 +204,20 @@ namespace CarJam
             var bar = Box(mega, "Footer", 0, 138, 366, 72, "#3F86F5", "#1448D0").rectTransform;
             Box(bar, "Line", 0, 0, 366, 3, Cream);
             Text(bar, "Name", "Mega Pack", 18, 10, 170, 50, 28, "#FFF7E6", "#0B2F96", TextAlignmentOptions.Left);
-            BuyButton(bar, 196, 12, 150, 42, 22, () => Claim("Mega Pack", 10000, 5, 5, 5, 86400));
+            BuyButton(bar, 196, 12, 150, 42, 22, "Mega Pack", "ic_coins", MegaPrice, () => Claim("Mega Pack", 10000, 5, 5, 5, 86400));
             y += 222;
 
             Section(c, y, "Coins", "#FFC24A", "#F07A12", "#9A3F05"); y += 56;
             int[] amounts = { 100, 500, 1000, 2500, 5000, 10000 };
             for (int i = 0; i < amounts.Length; i++)
             {
-                int amount = amounts[i];
+                int amount = amounts[i]; string price = CoinPrices[i], coinIcon = i == 0 ? "ic_coin" : "ic_coins";
                 float x = 23 + (i % 3) * 124, yy = y + (i / 3) * 190, sc = .62f + .08f * i;
                 var card = Box(c, "Coins" + amount, x, yy, 118, 176, "#3F86F5", "#1448D0", 24, 4, Cream, 6, "#00000059").rectTransform;
                 var face = Box(card, "Face", 6, 6, 98, 104, "#FFF4E2", "#F5E1B8", 14).rectTransform;
                 Icon(face, i == 0 ? "ic_coin" : "ic_coins", 49 - 46 * sc, 8 + (1 - sc) * 30, 92 * sc, 80 * sc);
                 Text(face, "Amount", amount.ToString("N0"), 0, 72, 98, 28, 22, "#FFFFFF", "#C77A00");
-                BuyButton(card, 8, 120, 94, 38, 18, () => Claim(amount.ToString("N0") + " coins", amount, 0, 0, 0, 0));
+                BuyButton(card, 8, 120, 94, 38, 18, amount.ToString("N0") + " Coins", coinIcon, price, () => Claim(amount.ToString("N0") + " coins", amount, 0, 0, 0, 0));
             }
             TitleBand(page, "Shop");
             return page;
@@ -222,11 +237,11 @@ namespace CarJam
             Text(parent, "Qty", quantity, x + w - 22, y + h - 16, 32, 20, 15, "#FFFFFF", "#16306A");
         }
 
-        private void BuyButton(RectTransform parent, float x, float y, float w, float h, float size, System.Action action)
+        private void BuyButton(RectTransform parent, float x, float y, float w, float h, float size, string title, string icon, string price, System.Action action)
         {
-            // Exam build: no real-money purchases, packs are claimed for free.
-            var button = Pill(parent, "Buy", x, y, w, h, "#7EDB3C", "#3CA21A", "#2B7A10", "Free", size);
-            Click(button, action);
+            // Exam build: the price is shown but no real money is taken; the pack is granted after the player confirms.
+            var button = Pill(parent, "Buy", x, y, w, h, "#7EDB3C", "#3CA21A", "#2B7A10", price, size);
+            Click(button, () => Confirm(title, icon, "Buy " + title + " for " + price + "?", price, false, action));
         }
 
         private void Claim(string title, int coins, int bigRoad, int showLine, int hearts, int infiniteSeconds)
@@ -236,7 +251,7 @@ namespace CarJam
             if (hearts > 0) LivesInventory.AddHearts(hearts);
             if (infiniteSeconds > 0) LivesInventory.GrantTimedInfinite(infiniteSeconds);
             FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Open, .3f);
-            ShowToast(title + " claimed!");
+            ShowToast(title + " purchased!");
         }
 
         // ------------------------------------------------------------------ Rank
@@ -440,9 +455,14 @@ namespace CarJam
                     Icon(buy, "ic_coin", 10, 5, 22, 22);
                     Click(buy, () =>
                     {
-                        if (GarageInventory.TryBuy(index, HighestLevel)) { GarageInventory.Equip(index); ShowToast(GarageInventory.Name(index) + " unlocked!"); }
-                        else ShowToast("Not enough coins");
-                        RefreshGarage();
+                        int price = GarageInventory.Price(index); string carName = GarageInventory.Name(index);
+                        if (GoldInventory.Count < price) { ShowToast("Not enough coins"); return; }
+                        Confirm(carName, "av_" + index, "Buy " + carName + " for " + price.ToString("N0") + " coins?", price.ToString("N0"), true, () =>
+                        {
+                            if (GarageInventory.TryBuy(index, HighestLevel)) { GarageInventory.Equip(index); ShowToast(carName + " unlocked!"); }
+                            else ShowToast("Not enough coins");
+                            RefreshGarage();
+                        });
                     });
                 }
                 if (isEquipped)
@@ -528,6 +548,65 @@ namespace CarJam
         {
             var ribbon = Box(parent, "Ribbon", x, y, 82, 26, "#5CCB3A", "#1E7A10", 6, 2, Cream).rectTransform;
             Text(ribbon, "Label", label, 0, 0, 82, 26, 19, "#FFFFFF", "#0E4A06");
+        }
+
+        // ------------------------------------------------------------------ purchase confirmation
+
+        private void Confirm(string title, string icon, string question, string price, bool coinPrice, System.Action onConfirm)
+        {
+            if (toast == null) return;
+            CloseConfirm();
+            var design = (RectTransform)toast.parent;
+            confirm = Node(design, "PurchaseConfirm", 0, 0, Width, height);
+            // Dim layer: tapping outside the window cancels. The window is a sibling so its taps do not bubble here.
+            var dim = Node(confirm, "Dim", 0, 0, Width, height);
+            var dimImage = dim.gameObject.AddComponent<Image>(); dimImage.color = new Color(0, 0, 0, .62f);
+            var dimButton = dim.gameObject.AddComponent<Button>(); dimButton.transition = Selectable.Transition.None; dimButton.targetGraphic = dimImage;
+            dimButton.onClick.AddListener(CloseConfirm);
+
+            float w = 340, h = 330, x = (Width - w) / 2, y = Mathf.Max(topInset + 40, (height - bottomInset - h) / 2 + 20);
+            var window = Box(confirm, "Window", x, y, w, h, "#FFF4E2", "#F5E1B8", 28, 5, "#FFD54A", 7, "#00000066");
+            window.raycastTarget = true;
+            var plate = Box(window.rectTransform, "Header", 45, -26, 250, 58, "#FFD54A", "#F5A51A", 20, 4, Cream, 5, "#B4520A");
+            Text(plate.rectTransform, "Label", "Confirm", 0, 0, 250, 54, 34, "#FFF7E6", "#B4520A");
+            Box(window.rectTransform, "IconBack", 120, 46, 100, 88, "#3F86F5", "#1448D0", 20, 3, Cream);
+            Icon(window.rectTransform, icon, 128, 52, 84, 76);
+            Text(window.rectTransform, "Title", title, 20, 144, w - 40, 36, 28, "#FFFFFF", "#16306A");
+            Text(window.rectTransform, "Question", question, 20, 186, w - 40, 30, 20, "#3A4656");
+
+            var cancel = Pill(window.rectTransform, "Cancel", 24, 246, 136, 54, "#FF7A6E", "#D3231C", "#931410", "Cancel", 24);
+            Click(cancel, CloseConfirm);
+            var buy = Pill(window.rectTransform, "Buy", 180, 246, 136, 54, "#7EDB3C", "#3CA21A", "#2B7A10", coinPrice ? price : "Buy", 24);
+            if (coinPrice)
+            {
+                buy.Find("Label").GetComponent<TMP_Text>().rectTransform.offsetMin = new Vector2(24, 0);
+                Icon(buy, "ic_coin", 14, 12, 30, 30);
+            }
+            Click(buy, () => { CloseConfirm(); onConfirm?.Invoke(); });
+
+            // Pop in from the window centre.
+            var rect = window.rectTransform;
+            rect.pivot = new Vector2(.5f, .5f); rect.anchoredPosition = new Vector2(x + w / 2, -(y + h / 2));
+            confirm.SetAsLastSibling();
+            StartCoroutine(PopIn(rect));
+            FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Open, .3f);
+        }
+
+        private void CloseConfirm()
+        {
+            if (confirm == null) return;
+            Destroy(confirm.gameObject);
+            confirm = null;
+        }
+
+        private static IEnumerator PopIn(RectTransform target)
+        {
+            for (float t = 0; t < .14f && target != null; t += Time.unscaledDeltaTime)
+            {
+                target.localScale = Vector3.one * Mathf.Lerp(.85f, 1f, t / .14f);
+                yield return null;
+            }
+            if (target != null) target.localScale = Vector3.one;
         }
 
         // ------------------------------------------------------------------ refresh / toast

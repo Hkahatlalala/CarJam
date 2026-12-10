@@ -72,7 +72,7 @@ namespace CarJam
             if(CheatMenuController.IsModalOpen)return;
             if(Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if(IsNoticeOpen)CloseNotice();else if(IsEditing)CancelEdit();else if(IsProfileOpen)CloseProfile();else if(IsTabPageOpen)SelectNavigation("Home");
+                if(IsNoticeOpen)CloseNotice();else if(IsEditing)CancelEdit();else if(IsProfileOpen)CloseProfile();else if(IsTabPageOpen&&!pages.HandleBack())SelectNavigation("Home");
             }
         }
         private void Refresh(bool force=false)
