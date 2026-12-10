@@ -293,7 +293,7 @@ namespace CarJam
             {
                 int index = i;
                 var pill = Box(page, "Filter" + i, 20 + i * 126, 205 + t, 120, 44, "#C77DFF", "#7A2BD6", 22, 3, Cream, 3, "#4A1585");
-                Text(pill.rectTransform, "Label", filters[i], 0, 0, 120, 44, i == 2 ? 16 : 19, "#FFF7E6", "#3A0F70");
+                Text(pill.rectTransform, "Label", filters[i], 12, 0, 96, 44, i == 2 ? 16 : 19, "#FFF7E6", "#3A0F70");
                 Click(pill.rectTransform, () => { rankFilter = index; RefreshRank(); });
             }
             float listTop = 264 + t;
@@ -507,8 +507,9 @@ namespace CarJam
             var starCount = Box(page, "StarCount", 330, 90 + t, 64, 24, "#6FD8FF", "#1E9BE8", 12, 2, Cream).rectTransform;
             Text(starCount, "Value", "0", 0, 0, 64, 24, 18, "#FFFFFF", "#000000");
             var plate = Box(page, "TitlePlate", 66, 132 + t, 280, 96, "#5CCB3A", "#1E7A10", 28, 5, "#FFD54A", 8, "#00000059").rectTransform;
-            Text(plate, "Season", "Season 1", 0, 6, 280, 34, 26, "#FFF7E6", "#0E4A06");
-            Text(plate, "Title", "CAR COLLECTION", 0, 40, 280, 44, 32, "#FFE07A", "#7A3A05");
+            // 28 px side padding so the stroked text never touches the plate's border.
+            Text(plate, "Season", "Season 1", 28, 8, 224, 32, 25, "#FFF7E6", "#0E4A06");
+            Text(plate, "Title", "CAR COLLECTION", 28, 42, 224, 40, 28, "#FFE07A", "#7A3A05");
 
             float p = 236 + t;
             Box(page, "PrizeBand", 0, p, Width, 148, "#D93A3A", "#9A1424");
@@ -740,7 +741,8 @@ namespace CarJam
             var box = Box(parent, name, x, y, w, h, top, bottom, h / 2, 3, Cream, 4, edge);
             var text = Text(box.rectTransform, "Label", label, 0, 0, w, h, size, "#FFF7E6", edge);
             text.rectTransform.anchorMin = Vector2.zero; text.rectTransform.anchorMax = Vector2.one;
-            text.rectTransform.offsetMin = Vector2.zero; text.rectTransform.offsetMax = Vector2.zero;
+            // Keep the label clear of the rounded ends.
+            text.rectTransform.offsetMin = new Vector2(h * .35f, 0); text.rectTransform.offsetMax = new Vector2(-h * .35f, 0);
             return box.rectTransform;
         }
 
