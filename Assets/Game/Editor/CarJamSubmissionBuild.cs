@@ -19,11 +19,12 @@ namespace CarJamEditor
     public static class CarJamSubmissionBuild
     {
         public const string PackageId = "com.carjam.student";
-        public const string Version = "1.0.2";
-        public const int VersionCode = 102;
+        public const string Version = "1.0.3";
+        public const int VersionCode = 103;
+        public const string BuildDate = "2026-12-11";
         public static readonly string[] Scenes = {
             "Assets/Game/Scenes/Loading.unity", "Assets/Game/Scenes/HomeScreen.unity", "Assets/Game/Scenes/MainGame.unity" };
-        private static string Output => Environment.GetEnvironmentVariable("CARJAM_SUBMISSION_DIR") ?? Path.GetFullPath("Builds/Submission_2026-12-08");
+        private static string Output => Environment.GetEnvironmentVariable("CARJAM_SUBMISSION_DIR") ?? Path.GetFullPath("Builds/Submission_" + BuildDate);
         [MenuItem("CarJam/Submission/Validate Project")]
         public static void ValidateProject()
         {
@@ -117,7 +118,7 @@ namespace CarJamEditor
         {
             Directory.CreateDirectory(Output);
             ValidateProject(); Configure();
-            string apk = Path.Combine(Output, "CarJam_" + Version + "_Submission_2026-12-08.apk");
+            string apk = Path.Combine(Output, "CarJam_" + Version + "_Submission_" + BuildDate + ".apk");
             BuildReport report = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = Scenes, target = BuildTarget.Android, locationPathName = apk, options = BuildOptions.DetailedBuildReport });
             File.WriteAllText(Path.Combine(Output, "BuildSummary.txt"), report.summary.result + "\nAPK bytes: " + (File.Exists(apk) ? new FileInfo(apk).Length : 0) + "\nReported build-output bytes: " + report.summary.totalSize + "\nErrors: " + report.summary.totalErrors + "\nWarnings: " + report.summary.totalWarnings + "\nDuration: " + report.summary.totalTime + "\nPackage: " + PackageId + "\nVersion: " + Version + " (" + VersionCode + ")\nABI: ARM64\nBackend: IL2CPP\nDevelopment: false");
             var messages = new List<string>();
