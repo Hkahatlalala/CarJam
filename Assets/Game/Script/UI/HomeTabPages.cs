@@ -481,7 +481,9 @@ namespace CarJam
                 if (isEquipped)
                 {
                     var check = Box(card, "Check", 102, -8, 28, 28, "#7EDB3C", "#3CA21A", 14, 3, Cream, 0, null, 1, UiRoundedBox.Shape.Ellipse).rectTransform;
-                    Text(check, "Tick", "✓", 0, 0, 28, 28, 17, "#FFFFFF");
+                    // Fredoka has no U+2713, so the tick is drawn from two rounded bars instead of a glyph.
+                    Rotate(Box(check, "TickShort", 5, 15, 9, 4, "#FFFFFF", null, 2).rectTransform, -45);
+                    Rotate(Box(check, "TickLong", 9, 12.5f, 15, 4, "#FFFFFF", null, 2).rectTransform, 48);
                 }
             }
             list.sizeDelta = new Vector2(Width, Mathf.Max(1, (slot + 2) / 3) * 170 + 30);
