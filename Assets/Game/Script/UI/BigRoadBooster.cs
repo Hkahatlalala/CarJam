@@ -122,7 +122,7 @@ namespace CarJam
             game.NotifyBoosterApplied();
             CancelSelection();
             ShowMessage("BIG ROAD!  Four ways open");
-            FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Arrive, .7f);
+            if (!GameSfx.Play(GameSfx.BigRoad, .8f)) FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Arrive, .7f);
             RefreshView();
             return true;
         }

@@ -137,7 +137,7 @@ namespace CarJam
             }
             DrawRoute(plan.Tiles); applyRoutine = null;
             Message("Route set!  Check the other cars too");
-            FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Arrive, .7f);
+            if (!GameSfx.Play(GameSfx.ShowLine, .8f)) FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Arrive, .7f);
         }
         private void Message(string text)
         {

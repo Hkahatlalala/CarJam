@@ -257,7 +257,7 @@ namespace CarJam
             if (bigRoad > 0 || showLine > 0) BoosterInventory.Grant(bigRoad, showLine);
             if (hearts > 0) LivesInventory.AddHearts(hearts);
             if (infiniteSeconds > 0) LivesInventory.GrantTimedInfinite(infiniteSeconds);
-            FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Open, .3f);
+            if (!GameSfx.Play(GameSfx.Purchase, .85f)) FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.CoinCollect, .6f);
             ShowToast(title + " purchased!");
         }
 
@@ -455,8 +455,9 @@ namespace CarJam
                 Text(card, "Name", GarageInventory.Name(car), 4, 93, 116, 22, 15, "#16306A");
                 int index = car;
                 if (isEquipped) Pill(card, "Equipped", 8, 118, 108, 32, "#7EDB3C", "#3CA21A", "#2B7A10", "Equipped", 15);
-                else if (owned) Click(Pill(card, "Select", 8, 118, 108, 32, "#3F86F5", "#1448D0", "#0B2F96", "Select", 16), () => { GarageInventory.Equip(index); RefreshGarage(); });
-                else if (locked) Pill(card, "Locked", 8, 118, 108, 32, "#8C9AAA", "#5A6B80", "#3A4656", "Lv " + GarageInventory.UnlockLevel(car), 16);
+                else if (owned) Click(Pill(card, "Select", 8, 118, 108, 32, "#3F86F5", "#1448D0", "#0B2F96", "Select", 16), () => { GarageInventory.Equip(index); GameSfx.Play(GameSfx.Equip, .8f); RefreshGarage(); });
+                else if (locked) Click(Pill(card, "Locked", 8, 118, 108, 32, "#8C9AAA", "#5A6B80", "#3A4656", "Lv " + GarageInventory.UnlockLevel(car), 16),
+                    () => { Deny(); ShowToast("Reach level " + GarageInventory.UnlockLevel(index) + " to unlock"); });
                 else
                 {
                     var buy = Pill(card, "Buy", 8, 118, 108, 32, "#7EDB3C", "#3CA21A", "#2B7A10", GarageInventory.Price(car).ToString("N0"), 16);
@@ -464,11 +465,15 @@ namespace CarJam
                     Click(buy, () =>
                     {
                         int price = GarageInventory.Price(index); string carName = GarageInventory.Name(index);
-                        if (GoldInventory.Count < price) { ShowToast("Not enough coins"); return; }
+                        if (GoldInventory.Count < price) { Deny(); ShowToast("Not enough coins"); return; }
                         Confirm(carName, "av_" + index, "Buy " + carName + " for " + price.ToString("N0") + " coins?", price.ToString("N0"), true, () =>
                         {
-                            if (GarageInventory.TryBuy(index, HighestLevel)) { GarageInventory.Equip(index); ShowToast(carName + " unlocked!"); }
-                            else ShowToast("Not enough coins");
+                            if (GarageInventory.TryBuy(index, HighestLevel))
+                            {
+                                GarageInventory.Equip(index); ShowToast(carName + " unlocked!");
+                                if (!GameSfx.Play(GameSfx.Purchase, .85f)) FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.CoinCollect, .6f);
+                            }
+                            else { Deny(); ShowToast("Not enough coins"); }
                             RefreshGarage();
                         });
                     });
@@ -598,6 +603,11 @@ namespace CarJam
             confirm.SetAsLastSibling();
             StartCoroutine(PopIn(rect));
             FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Open, .3f);
+        }
+
+        private static void Deny()
+        {
+            if (!GameSfx.Play(GameSfx.Deny, .7f)) FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Warning, .5f);
         }
 
         private void CloseConfirm()

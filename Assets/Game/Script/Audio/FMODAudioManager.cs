@@ -49,6 +49,8 @@ namespace CarJam
         private float fadeElapsed;
         private bool initialized;
         private FeedbackAudio feedback;
+        private GameAudioExtras extras;
+        private float gameplayDuck = 1f;
         private float musicFocus=1f,smoothedFocus=1f;
 
         public static FMODAudioManager Instance { get; private set; }
@@ -59,6 +61,12 @@ namespace CarJam
         public float GameplayMusicWeight => gameplayWeight;
         public int ActiveSfxCount => playingSfx.Count;
         public event Action SettingsChanged;
+        /// <summary>Path-based FMOD events added later (UI, boosters, difficulty music). See GameSfx.</summary>
+        public GameAudioExtras Extras => extras;
+        /// <summary>Volume the gameplay music currently plays at (settings, pause focus and scene crossfade).</summary>
+        public float GameplayMusicLevel => (SoundEnabled ? MusicVolume * smoothedFocus : 0f) * gameplayWeight;
+        /// <summary>0..1 multiplier on the normal gameplay loop, used while a difficulty loop replaces it.</summary>
+        public void SetGameplayDuck(float value) { gameplayDuck = Mathf.Clamp01(value); }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
@@ -79,6 +87,7 @@ namespace CarJam
 
             Instance = this;
             feedback=GetComponent<FeedbackAudio>();
+            extras=GetComponent<GameAudioExtras>();if(extras==null)extras=gameObject.AddComponent<GameAudioExtras>();
             DontDestroyOnLoad(gameObject);
             SoundEnabled = PlayerPrefs.GetInt(SoundKey, 1) != 0;
             SfxVolume = ReadVolume(SfxKey, 0.8f);
@@ -249,7 +258,7 @@ namespace CarJam
         {
             float volume = SoundEnabled ? MusicVolume*smoothedFocus : 0f;
             if (homeMusic.isValid()) homeMusic.setVolume(homeWeight * volume);
-            if (gameplayMusic.isValid()) gameplayMusic.setVolume(gameplayWeight * volume);
+            if (gameplayMusic.isValid()) gameplayMusic.setVolume(gameplayWeight * volume * gameplayDuck);
         }
 
         private void ApplySfxVolumes()
