@@ -29,6 +29,7 @@ namespace CarJam
         private Coroutine toastRoutine;
         private readonly Dictionary<string, RectTransform> pages = new Dictionary<string, RectTransform>();
         private readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
+        private readonly Dictionary<string, Material> outlineMaterials = new Dictionary<string, Material>();
         private Rect builtBounds, builtSafe;
         private float height, topInset, bottomInset;
         private string current;
@@ -428,7 +429,8 @@ namespace CarJam
                 pill.SetColors(on ? C("#FFD54A") : Color.clear, on ? C("#F5A51A") : Color.clear);
                 pill.SetBorder(on ? 3 : 0, C(Cream));
                 var label = pill.transform.Find("Label").GetComponent<TMP_Text>();
-                label.outlineColor = C(on ? "#B4520A" : "#0B3A4E");
+                var stroke = OutlineMaterial(on ? "#B4520A" : "#0B3A4E");
+                if (stroke != null) label.fontSharedMaterial = stroke;
             }
             var list = page.Find("GarageScroll/CarList") as RectTransform;
             Clear(list);
@@ -674,6 +676,31 @@ namespace CarJam
             return box;
         }
 
+        /// <summary>
+        /// One shared stroked material per outline colour. The project's font uses the TMP "Distance Field - Mobile"
+        /// shader, which only draws an outline when the OUTLINE_ON keyword is enabled, so setting TMP_Text.outlineWidth
+        /// alone shows nothing. Face dilate pushes the stroke outwards, like Figma's outside stroke.
+        /// </summary>
+        private Material OutlineMaterial(string hex)
+        {
+            if (outlineMaterials.TryGetValue(hex, out var material) && material != null) return material;
+            var source = font != null ? font.material : null;
+            if (source == null) return null;
+            material = new Material(source) { name = source.name + " Stroke " + hex };
+            material.EnableKeyword("OUTLINE_ON");
+            material.SetColor("_OutlineColor", C(hex));
+            material.SetFloat("_OutlineWidth", .32f);
+            material.SetFloat("_FaceDilate", .22f);
+            outlineMaterials[hex] = material;
+            return material;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (var material in outlineMaterials.Values) if (material != null) Destroy(material);
+            outlineMaterials.Clear();
+        }
+
         private Image Icon(Transform parent, string sprite, float x, float y, float w, float h)
         {
             var rect = Node(parent, sprite, x, y, w, h);
@@ -703,7 +730,8 @@ namespace CarJam
             text.raycastTarget = false;
             text.textWrappingMode = TextWrappingModes.NoWrap; text.overflowMode = TextOverflowModes.Overflow;
             text.enableAutoSizing = true; text.fontSizeMax = size; text.fontSizeMin = size * .6f;
-            if (outline != null) { text.outlineWidth = .22f; text.outlineColor = C(outline); }
+            var stroke = outline != null ? OutlineMaterial(outline) : null;
+            if (stroke != null) text.fontSharedMaterial = stroke;
             return text;
         }
 
