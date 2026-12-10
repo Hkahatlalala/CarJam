@@ -19,7 +19,7 @@ MonoBehaviour:
     Data3: 121878460
     Data4: 336130739
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -46,7 +46,7 @@ MonoBehaviour:
     Data3: 441561732
     Data4: 1107339959
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -54,6 +54,107 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 300
+--- !u!114 &-7561032150703875422
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
+  m_Name: bank:/SFX.bank
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorBankRef
+  Path: FMOD/CarJam/Build/Desktop/SFX.bank
+  Name: SFX
+  StudioPath: bank:/SFX
+  lastModified: 639325507539107979
+  FileSizes:
+  - Name: Desktop
+    Value: 231360
+  Exists: 1
+--- !u!114 &-7270671966766627585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/UI/Purchase
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/SFX/UI/Purchase
+  Guid:
+    Data1: 1115751752
+    Data2: 1256824152
+    Data3: -1264986492
+    Data4: -1343365690
+  Banks:
+  - {fileID: -7561032150703875422}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 1855
+--- !u!114 &-6579749840806615315
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/Booster/ShowLine
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/SFX/Booster/ShowLine
+  Guid:
+    Data1: 4880197
+    Data2: 1322285331
+    Data3: 967416473
+    Data4: 1194650118
+  Banks:
+  - {fileID: -7561032150703875422}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 1946
+--- !u!114 &-6309024649727249227
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/Difficulty/Hard
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/SFX/Difficulty/Hard
+  Guid:
+    Data1: -964460282
+    Data2: 1264255084
+    Data3: -1213475925
+    Data4: -1251505867
+  Banks:
+  - {fileID: -7561032150703875422}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 2642
 --- !u!114 &-5852370185141751725
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -73,7 +174,7 @@ MonoBehaviour:
     Data3: -970242627
     Data4: 87970519
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -81,6 +182,46 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 340
+--- !u!114 &-5683349020707676024
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
+  m_Name: bank:/Music.bank
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorBankRef
+  Path: FMOD/CarJam/Build/Desktop/Music.bank
+  Name: Music
+  StudioPath: bank:/Music
+  lastModified: 639325507535081146
+  FileSizes:
+  - Name: Desktop
+    Value: 457280
+  Exists: 1
+--- !u!114 &-5032597389775642917
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
+  m_Name: bank:/Master.bank
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorBankRef
+  Path: FMOD/CarJam/Build/Desktop/Master.bank
+  Name: Master
+  StudioPath: bank:/Master
+  lastModified: 639325507530363629
+  FileSizes:
+  - Name: Desktop
+    Value: 1074
+  Exists: 1
 --- !u!114 &-4835544893477354946
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -100,7 +241,7 @@ MonoBehaviour:
     Data3: -1119312458
     Data4: -1496264403
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -127,7 +268,7 @@ MonoBehaviour:
     Data3: -1355928676
     Data4: 385639807
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -154,7 +295,7 @@ MonoBehaviour:
     Data3: -1619588426
     Data4: -258273367
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -181,7 +322,7 @@ MonoBehaviour:
     Data3: -2071048780
     Data4: 130266276
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -189,26 +330,6 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 240
---- !u!114 &-2245793437137434711
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
-  m_Name: bank:/SFX.bank
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorBankRef
-  Path: ../../Fmod/CarJam/Build/Desktop/SFX.bank
-  Name: SFX
-  StudioPath: bank:/SFX
-  lastModified: 639323264465019413
-  FileSizes:
-  - Name: Desktop
-    Value: 64480
-  Exists: 1
 --- !u!114 &-1196120395140489485
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -228,7 +349,7 @@ MonoBehaviour:
     Data3: -718876995
     Data4: -1605148548
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -255,7 +376,7 @@ MonoBehaviour:
     Data3: 12672149
     Data4: -1549731892
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -263,6 +384,26 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 74
+--- !u!114 &-348450329927440735
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
+  m_Name: bank:/Master.strings.bank
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorBankRef
+  Path: FMOD/CarJam/Build/Desktop/Master.strings.bank
+  Name: Master.strings
+  StudioPath: bank:/Master.strings
+  lastModified: 639325507530383656
+  FileSizes:
+  - Name: Desktop
+    Value: 2188
+  Exists: 1
 --- !u!114 &-280122918729690905
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -300,10 +441,10 @@ MonoBehaviour:
   m_Name: FMODStudioCache
   m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EventCache
   EditorBanks:
-  - {fileID: 496869102694827394}
-  - {fileID: 8993134442096885762}
-  - {fileID: 1972057753260388190}
-  - {fileID: -2245793437137434711}
+  - {fileID: -348450329927440735}
+  - {fileID: -5032597389775642917}
+  - {fileID: -5683349020707676024}
+  - {fileID: -7561032150703875422}
   EditorEvents:
   - {fileID: 1391554589226642009}
   - {fileID: -4352150043706939918}
@@ -326,13 +467,22 @@ MonoBehaviour:
   - {fileID: 3016966214211174575}
   - {fileID: -8367893147157303817}
   - {fileID: -4105575947190571357}
+  - {fileID: 1350870793484936886}
+  - {fileID: 7979592391955661951}
+  - {fileID: -6309024649727249227}
+  - {fileID: -6579749840806615315}
+  - {fileID: 1539122274476218486}
+  - {fileID: -7270671966766627585}
+  - {fileID: 5574023223089376235}
+  - {fileID: 6375689685945934117}
+  - {fileID: 1496023326175307509}
   EditorParameters: []
   MasterBanks:
-  - {fileID: 8993134442096885762}
+  - {fileID: -5032597389775642917}
   StringsBanks:
-  - {fileID: 496869102694827394}
+  - {fileID: -348450329927440735}
   cacheVersion: 131860
-  cacheTime: 639323264465019413
+  cacheTime: 639325507539107979
   SerializableEventsDict:
   - key: event:/BFX/Background
     index: 0
@@ -376,6 +526,24 @@ MonoBehaviour:
     index: 19
   - key: event:/SFX/Feedback/CoinCollect
     index: 20
+  - key: event:/BFX/BackgroundVeryHard
+    index: 21
+  - key: event:/BFX/BackgroundHard
+    index: 22
+  - key: event:/SFX/Difficulty/Hard
+    index: 23
+  - key: event:/SFX/Booster/ShowLine
+    index: 24
+  - key: event:/SFX/Difficulty/VeryHard
+    index: 25
+  - key: event:/SFX/UI/Purchase
+    index: 26
+  - key: event:/SFX/UI/Deny
+    index: 27
+  - key: event:/SFX/UI/Equip
+    index: 28
+  - key: event:/SFX/Booster/BigRoad
+    index: 29
 --- !u!114 &446365543443583823
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -395,7 +563,7 @@ MonoBehaviour:
     Data3: -313766232
     Data4: 2097395026
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -403,26 +571,6 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 300
---- !u!114 &496869102694827394
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
-  m_Name: bank:/Master.strings.bank
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorBankRef
-  Path: ../../Fmod/CarJam/Build/Desktop/Master.strings.bank
-  Name: Master.strings
-  StudioPath: bank:/Master.strings
-  lastModified: 639323264463702974
-  FileSizes:
-  - Name: Desktop
-    Value: 1784
-  Exists: 1
 --- !u!114 &1111841729586974770
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -442,7 +590,7 @@ MonoBehaviour:
     Data3: 499255442
     Data4: 1511086684
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -469,7 +617,7 @@ MonoBehaviour:
     Data3: 342950801
     Data4: 893779740
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -477,6 +625,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 320
+--- !u!114 &1350870793484936886
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/BFX/BackgroundVeryHard
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/BFX/BackgroundVeryHard
+  Guid:
+    Data1: -1297672431
+    Data2: 1214396340
+    Data3: 976502964
+    Data4: 1697944745
+  Banks:
+  - {fileID: -5683349020707676024}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 0
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 12800
 --- !u!114 &1391554589226642009
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -496,7 +671,7 @@ MonoBehaviour:
     Data3: 99693236
     Data4: 1015481597
   Banks:
-  - {fileID: 1972057753260388190}
+  - {fileID: -5683349020707676024}
   IsStream: 0
   Is3D: 0
   IsOneShot: 0
@@ -504,7 +679,7 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 16000
---- !u!114 &1972057753260388190
+--- !u!114 &1496023326175307509
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -513,17 +688,51 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
-  m_Name: bank:/Music.bank
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorBankRef
-  Path: ../../Fmod/CarJam/Build/Desktop/Music.bank
-  Name: Music
-  StudioPath: bank:/Music
-  lastModified: 639319135477941803
-  FileSizes:
-  - Name: Desktop
-    Value: 224864
-  Exists: 1
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/Booster/BigRoad
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/SFX/Booster/BigRoad
+  Guid:
+    Data1: -1978286671
+    Data2: 1245897073
+    Data3: -1981086309
+    Data4: -969915722
+  Banks:
+  - {fileID: -7561032150703875422}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 1937
+--- !u!114 &1539122274476218486
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/Difficulty/VeryHard
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/SFX/Difficulty/VeryHard
+  Guid:
+    Data1: 1684364871
+    Data2: 1286860581
+    Data3: 1697245851
+    Data4: -1744485395
+  Banks:
+  - {fileID: -7561032150703875422}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 3800
 --- !u!114 &2165605839330997621
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -543,7 +752,7 @@ MonoBehaviour:
     Data3: -591031139
     Data4: 67024287
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -570,7 +779,7 @@ MonoBehaviour:
     Data3: 343197064
     Data4: -1284218946
   Banks:
-  - {fileID: 1972057753260388190}
+  - {fileID: -5683349020707676024}
   IsStream: 0
   Is3D: 0
   IsOneShot: 0
@@ -597,7 +806,7 @@ MonoBehaviour:
     Data3: 350970529
     Data4: -34178663
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -624,7 +833,7 @@ MonoBehaviour:
     Data3: 1347311792
     Data4: 181959975
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -632,6 +841,60 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 74
+--- !u!114 &5574023223089376235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/UI/Deny
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/SFX/UI/Deny
+  Guid:
+    Data1: 696744792
+    Data2: 1320958055
+    Data3: 1155085473
+    Data4: 146233252
+  Banks:
+  - {fileID: -7561032150703875422}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 359
+--- !u!114 &6375689685945934117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/SFX/UI/Equip
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/SFX/UI/Equip
+  Guid:
+    Data1: 49876576
+    Data2: 1220689153
+    Data3: -414217803
+    Data4: 1571081461
+  Banks:
+  - {fileID: -7561032150703875422}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 1
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 1452
 --- !u!114 &7084370255202805501
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -651,7 +914,7 @@ MonoBehaviour:
     Data3: -286265443
     Data4: 786278494
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 0
@@ -679,7 +942,7 @@ MonoBehaviour:
     Data3: 834128007
     Data4: 766325776
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -706,7 +969,7 @@ MonoBehaviour:
     Data3: -166766427
     Data4: -1257459706
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -714,6 +977,33 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 220
+--- !u!114 &7979592391955661951
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ceb653cd98e289a4e8697a1af55201f2, type: 3}
+  m_Name: event:/BFX/BackgroundHard
+  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorEventRef
+  Path: event:/BFX/BackgroundHard
+  Guid:
+    Data1: -1937268786
+    Data2: 1272522116
+    Data3: -726469488
+    Data4: -1450617514
+  Banks:
+  - {fileID: -5683349020707676024}
+  IsStream: 0
+  Is3D: 0
+  IsOneShot: 0
+  Parameters: []
+  MinDistance: 1
+  MaxDistance: 20
+  Length: 14285
 --- !u!114 &8849631219104189026
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -733,7 +1023,7 @@ MonoBehaviour:
     Data3: 298449812
     Data4: -1678787873
   Banks:
-  - {fileID: -2245793437137434711}
+  - {fileID: -7561032150703875422}
   IsStream: 0
   Is3D: 0
   IsOneShot: 1
@@ -741,23 +1031,3 @@ MonoBehaviour:
   MinDistance: 1
   MaxDistance: 20
   Length: 580
---- !u!114 &8993134442096885762
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c18180ecb35941f4682ae60107b85b7c, type: 3}
-  m_Name: bank:/Master.bank
-  m_EditorClassIdentifier: FMODUnityEditor::FMODUnity.EditorBankRef
-  Path: ../../Fmod/CarJam/Build/Desktop/Master.bank
-  Name: Master
-  StudioPath: bank:/Master
-  lastModified: 639323264463676692
-  FileSizes:
-  - Name: Desktop
-    Value: 1074
-  Exists: 1

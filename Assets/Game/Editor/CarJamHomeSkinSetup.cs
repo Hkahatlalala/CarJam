@@ -38,8 +38,8 @@ namespace CarJamEditor
             ArtImage(root,"Backdrop",0,0,853,1844,skin.backdrop,false);
             Header(root);Sign(root);var play=SpriteButton(root,"PlayButton",120,1380,613,204,skin.play);Text(root,"PlayHint",100,1585,653,40,"",25,Navy);
             var nav=Rect(root,"Navigation",0,1595,853,249);string[] tabs={"Shop","Rank","Home","Garage","Cards"};for(int i=0;i<5;i++){float x=i*170.6f;SpriteButton(nav,tabs[i],x,0,170.6f,249,skin.navigation[i]);}
-            Profile(root);EditProfile(root);Notice(root);
-            var view=root.gameObject.AddComponent<HomeMenuView>();Set(view,"skin",skin);Set(view,"catalog",AssetDatabase.LoadAssetAtPath<LevelCatalog>("Assets/Game/Data/LevelCatalog.asset"));Set(view,"home",home);Set(view,"settings",settings);
+            Profile(root);EditProfile(root);CarJamProfileSetup.FitEditAvatars(root);Notice(root);
+            var view=root.gameObject.AddComponent<HomeMenuView>();Set(view,"skin",skin);Set(view,"editSkin",AssetDatabase.LoadAssetAtPath<SettingsSkinAssets>("Assets/Game/Art/UI/EditProfileProvided/EditSkin.asset"));Set(view,"catalog",AssetDatabase.LoadAssetAtPath<LevelCatalog>("Assets/Game/Data/LevelCatalog.asset"));Set(view,"home",home);Set(view,"settings",settings);
             Set(home,"mainPanel",root.gameObject);Set(home,"levelButton",play);Set(home,"levelButtonLabel",null);
             CarJamGameplaySkinSetup.StyleShared(canvas);
             root.GetComponent<HomeSkinLayout>().Refresh();EditorSceneManager.MarkSceneDirty(canvas.gameObject.scene);EditorSceneManager.SaveScene(canvas.gameObject.scene);
@@ -65,39 +65,8 @@ namespace CarJamEditor
         {
             var panel=Rect(root,name,0,0,853,1844);var dim=panel.gameObject.AddComponent<Image>();dim.color=new Color(0,.025f,.04f,.82f);dim.raycastTarget=true;return panel;
         }
-        static void Profile(RectTransform root)
-        {
-            var modal=Modal(root,"ProfileModal");var window=Rect(modal,"Window",0,0,853,1844);
-            Surface(window,"Header",-10,-24,873,242,HomeSurfaceGraphic.Surface.Blue,50);Text(window,"Title",190,55,470,125,"Profile",83,Cream,true);SpriteButton(window,"CloseButton",714,76,106,106,skin.close);
-            var user=Surface(window,"UserCard",8,250,837,296,HomeSurfaceGraphic.Surface.Silver,65);
-            var avatar=Surface(user,"Avatar",40,43,205,205,HomeSurfaceGraphic.Surface.Gold,56);ArtImage(avatar,"Art",15,15,175,175,skin.avatars[0]);
-            Text(user,"Name",267,42,314,65,"Player",47,Navy);ArtImage(user,"TeamIcon",267,110,66,64,skin.team);Text(user,"Team",341,113,245,58,"No team",39,Navy);
-            ArtImage(user,"Calendar",265,180,65,65,skin.calendar);Text(user,"Joined",342,180,236,65,"12/2026",38,Navy);
-            var ribbon=Surface(user,"LevelRibbon",590,-2,194,249,HomeSurfaceGraphic.Surface.Ribbon,73);Text(ribbon,"Caption",12,35,170,55,"LEVEL",36,new Color32(255,215,37,255),true);Text(ribbon,"Number",12,88,170,125,"1",90,Cream,true);
-            SpriteButton(user,"EditButton",27,182,82,82,skin.edit);
-            var stats=Surface(window,"StatsCard",8,568,837,505,HomeSurfaceGraphic.Surface.Silver,65);Surface(stats,"Inner",22,78,793,397,HomeSurfaceGraphic.Surface.Silver,55);
-            var title=Surface(stats,"TitlePlate",131,23,575,111,HomeSurfaceGraphic.Surface.Orange,52);Text(title,"Title",12,0,551,105,"General Statistics",48,Cream,true);
-            var first=Surface(stats,"FirstTry",41,153,374,181,HomeSurfaceGraphic.Surface.Cream,43);Text(first,"Label",5,4,364,64,"First-try wins",37,Navy);ArtImage(first,"Icon",18,62,107,107,skin.target);Text(first,"Value",163,66,157,87,"\u2014",56,Navy);
-            var help=Surface(stats,"Helps",427,153,369,181,HomeSurfaceGraphic.Surface.Cream,43);Text(help,"Label",5,4,359,64,"Helps given",37,Navy);ArtImage(help,"Icon",31,66,92,92,skin.heart);Text(help,"Value",159,66,157,87,"\u2014",56,Navy);
-            Text(stats,"Pending",79,368,679,66,"Statistics will be available in a future update.",25,new Color32(85,102,127,255));modal.gameObject.SetActive(false);
-        }
-        static void EditProfile(RectTransform root)
-        {
-            var modal=Modal(root,"EditModal");var window=Surface(modal,"Window",61,266,731,1188,HomeSurfaceGraphic.Surface.Silver,60);
-            var heading=Surface(window,"Header",78,-60,590,126,HomeSurfaceGraphic.Surface.Blue,62);Text(heading,"Title",7,0,576,120,"Edit Profile",65,Cream,true);SpriteButton(window,"CloseButton",642,-37,91,91,skin.close);
-            var preview=Surface(window,"Preview",24,83,683,211,HomeSurfaceGraphic.Surface.Dark,55);var avatar=Surface(preview,"Avatar",21,14,176,176,HomeSurfaceGraphic.Surface.Gold,45);ArtImage(avatar,"Art",14,14,148,148,skin.avatars[0]);
-            var namePlate=Surface(preview,"NamePlate",216,48,446,94,HomeSurfaceGraphic.Surface.Cream,42);Text(preview,"Name",237,61,338,65,"Player",39,Navy);SpriteButton(preview,"EditNameButton",577,58,71,71,skin.edit);
-            var tray=Surface(window,"ContentPlate",19,310,693,636,HomeSurfaceGraphic.Surface.Cream,55);var tabs=Rect(window,"Tabs",39,330,653,79);string[] labels={"Avatar","Frames","Badges","Name"};for(int i=0;i<4;i++){var tab=SurfaceButton(tabs,"Tab"+i,i*163.25f,0,163.25f,79,HomeSurfaceGraphic.Surface.Blue,18);Text(tab.transform,"Label",0,0,163.25f,77,labels[i],35,Cream,true);}
-            var grid=Rect(window,"AvatarContent",62,437,607,502);
-            for(int i=0;i<9;i++)
-            {
-                float x=(i%3)*207,y=(i/3)*170;var tile=SurfaceButton(grid,"Avatar"+i,x,y,190,158,HomeSurfaceGraphic.Surface.Silver,29);ArtImage(tile.transform,"Art",9,9,172,140,skin.avatars[i],false);
-                var selected=Surface(tile.transform,"Selected",139,109,48,48,HomeSurfaceGraphic.Surface.Green,24);var c1=Rect(selected,"Check1",12,24,13,6);c1.gameObject.AddComponent<Image>().color=Cream;c1.localRotation=Quaternion.Euler(0,0,-45);var c2=Rect(selected,"Check2",20,27,24,6);c2.gameObject.AddComponent<Image>().color=Cream;c2.localRotation=Quaternion.Euler(0,0,45);selected.gameObject.SetActive(i==0);
-            }
-            var coming=Rect(window,"ComingContent",52,445,627,454);Text(coming,"Title",20,133,587,100,"Coming soon",49,Navy);Text(coming,"Body",35,236,557,85,"More profile styles are on the way.",30,Navy);coming.gameObject.SetActive(false);
-            var names=Rect(window,"NameContent",52,445,627,454);Text(names,"Label",15,48,597,66,"Player name",43,Navy);var input=Input(names,"NameInput",26,141,575,100);Text(names,"Help",40,272,547,90,"Choose a name up to 20 characters.",28,Navy);names.gameObject.SetActive(false);
-            Text(window,"Error",35,953,661,47,"",27,new Color32(170,16,35,255));var save=SurfaceButton(window,"SaveButton",184,1006,365,113,HomeSurfaceGraphic.Surface.Green,53);Text(save.transform,"Label",4,0,357,110,"Save",73,Cream,true);modal.gameObject.SetActive(false);
-        }
+        static void Profile(RectTransform root) => CarJamProfileSetup.Rebuild(root);
+        static void EditProfile(RectTransform root) => CarJamEditProfileSetup.Rebuild(root);
         static void Notice(RectTransform root)
         {
             var modal=Modal(root,"NoticeModal");var box=Surface(modal,"Window",92,620,669,490,HomeSurfaceGraphic.Surface.Cream,57);Text(box,"Title",43,25,583,86,"Coming soon",56,Navy);Text(box,"Body",43,139,583,190,"",34,Navy);SpriteButton(box,"CloseButton",585,-35,90,90,skin.close);var okay=SurfaceButton(box,"OkayButton",175,356,319,88,HomeSurfaceGraphic.Surface.Green,43);Text(okay.transform,"Label",0,0,319,84,"OK",48,Cream,true);modal.gameObject.SetActive(false);

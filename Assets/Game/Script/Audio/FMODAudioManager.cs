@@ -180,6 +180,7 @@ namespace CarJam
         }
 
         public void PlayFeedback(FeedbackCue cue,float gain=.55f) => feedback?.Play(cue,gain);
+        public void PlayDenied(){if(!GameSfx.Play(GameSfx.Deny,.7f))feedback?.PlayUiDenied();}
         public void SetMusicFocus(float value) { musicFocus=Mathf.Clamp(value,.3f,1f); }
 
         public void PlayLose()=>feedback?.Play(FeedbackCue.Lose,.8f);

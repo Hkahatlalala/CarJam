@@ -43,7 +43,12 @@ namespace CarJam
             if(cue==FeedbackCue.Warning)lastWarning=Time.unscaledTime;
         }
         private bool CanPlay(FeedbackCue cue)=>owner!=null&&owner.SoundEnabled&&owner.SfxVolume>0&&(!IsGameplay(cue)||!gameplayPaused);
-        private bool StartVoice(FeedbackCue cue,float gain,bool loop,int id,float pitch,float pan)
+        public void PlayUiDenied()
+        {
+            if(owner==null||!owner.SoundEnabled||owner.SfxVolume<=0)return;
+            StartVoice(FeedbackCue.Warning,.6f,false,0,1,0,true);
+        }
+        private bool StartVoice(FeedbackCue cue,float gain,bool loop,int id,float pitch,float pan,bool ui=false)
         {
             int index=(int)cue;
             if(events==null||index<0||index>=events.Length||events[index].IsNull){Warn(cue,"Studio event is not assigned");return false;}
@@ -57,7 +62,7 @@ namespace CarJam
                 if(loop){instance.setPitch(pitch);instance.setParameterByName("EnginePan",Mathf.Clamp(pan,-1,1));}
                 var result=instance.start();
                 if(result!=FMOD.RESULT.OK){Release(instance);Warn(cue,result.ToString());return false;}
-                voices.Add(new Voice{Instance=instance,Cue=cue,Gain=Mathf.Clamp01(gain),Gameplay=IsGameplay(cue),Loop=loop,Id=id});
+                voices.Add(new Voice{Instance=instance,Cue=cue,Gain=Mathf.Clamp01(gain),Gameplay=!ui&&IsGameplay(cue),Loop=loop,Id=id});
                 return true;
             }
             catch(Exception e){Release(instance);Warn(cue,e.Message);return false;}

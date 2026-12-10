@@ -1281,7 +1281,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    6cedfafcf3b5dee4ab25b6ac28039733: -7924744513222029631
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -3801,7 +3801,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    6cedfafcf3b5dee4ab25b6ac28039733: -4616385231168596094
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -4221,7 +4221,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    6cedfafcf3b5dee4ab25b6ac28039733: -4418951237849777666
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -8841,7 +8841,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    6cedfafcf3b5dee4ab25b6ac28039733: -127427800910337675
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:
@@ -9096,6 +9096,52 @@ MonoBehaviour:
   - {fileID: -1012550864991674390}
   - {fileID: -8658997377430237680}
   - {fileID: -3458974630163266616}
+  homeAvatarBounds:
+  - serializedVersion: 2
+    x: 0.098086126
+    y: 0.02631579
+    width: 0.8803828
+    height: 0.81100476
+  - serializedVersion: 2
+    x: 0.040669855
+    y: 0.031100478
+    width: 0.8947368
+    height: 0.77751195
+  - serializedVersion: 2
+    x: 0
+    y: 0.021531101
+    width: 0.91626793
+    height: 0.791866
+  - serializedVersion: 2
+    x: 0.086124405
+    y: 0.1076555
+    width: 0.8971292
+    height: 0.80861247
+  - serializedVersion: 2
+    x: 0.019138755
+    y: 0.1076555
+    width: 0.9354067
+    height: 0.8062201
+  - serializedVersion: 2
+    x: 0
+    y: 0.10526316
+    width: 0.923445
+    height: 0.791866
+  - serializedVersion: 2
+    x: 0.09569378
+    y: 0.18660288
+    width: 0.9019139
+    height: 0.8062201
+  - serializedVersion: 2
+    x: 0.02631579
+    y: 0.17942584
+    width: 0.9282297
+    height: 0.82057416
+  - serializedVersion: 2
+    x: 0
+    y: 0.17464115
+    width: 0.9282297
+    height: 0.8133971
   homePlainHeart: {fileID: -206413120823069687}
   hardLevelBase: {fileID: -7924744513222029631}
   veryHardLevelBase: {fileID: -127427800910337675}
@@ -14370,7 +14416,7 @@ Sprite:
   m_IsPolygon: 0
   m_PackingTag: 
   m_RenderDataKey:
-    00000000000000000000000000000000: 0
+    6cedfafcf3b5dee4ab25b6ac28039733: 7495648198049182056
   m_AtlasTags: []
   m_SpriteAtlas: {fileID: 0}
   m_RD:

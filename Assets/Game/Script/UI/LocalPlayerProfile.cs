@@ -9,6 +9,7 @@ namespace CarJam
         private const string Prefix="CarJam.Profile.";
         public static string Name{get{Ensure();return PlayerPrefs.GetString(Prefix+"Name");}}
         public static int Avatar=>Mathf.Clamp(PlayerPrefs.GetInt(Prefix+"Avatar",0),0,8);
+        public static bool IsAvatarLocked(int index)=>(index==1||index==5||index==7)&&!GarageInventory.IsOwned(index);
         public static string Joined{get{Ensure();return PlayerPrefs.GetString(Prefix+"Joined");}}
         private static void Ensure()
         {
@@ -25,7 +26,7 @@ namespace CarJam
         }
         public static bool Save(string name,int avatar)
         {
-            name=NormalizeName(name);if(name.Length==0)return false;Ensure();PlayerPrefs.SetString(Prefix+"Name",name);PlayerPrefs.SetInt(Prefix+"Avatar",Mathf.Clamp(avatar,0,8));PlayerPrefs.Save();return true;
+            name=NormalizeName(name);avatar=Mathf.Clamp(avatar,0,8);if(name.Length==0||(IsAvatarLocked(avatar)&&avatar!=Avatar))return false;Ensure();PlayerPrefs.SetString(Prefix+"Name",name);PlayerPrefs.SetInt(Prefix+"Avatar",avatar);PlayerPrefs.Save();return true;
         }
     }
 }

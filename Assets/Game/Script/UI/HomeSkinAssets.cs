@@ -9,6 +9,7 @@ namespace CarJam
         public Sprite homeCar,homeCoin,homeHeart,homeGear;
         public Sprite[] homeNavigation;
         public Sprite[] homeAvatars;
+        public Rect[] homeAvatarBounds;
         public Sprite homePlainHeart;
         public Sprite hardLevelBase,veryHardLevelBase;
     }

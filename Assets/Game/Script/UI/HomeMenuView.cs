@@ -10,11 +10,13 @@ namespace CarJam
     public sealed class HomeMenuView : MonoBehaviour
     {
         [SerializeField] private HomeSkinAssets skin;
+        [SerializeField] private SettingsSkinAssets editSkin;
         [SerializeField] private LevelCatalog catalog;
         [SerializeField] private HomeScreenController home;
         [SerializeField] private AudioSettingsPanel settings;
         private GameObject profile,edit,notice;
         private Image homeAvatar,profileAvatar,draftAvatar,heart,playImage;
+        private AvatarBackdropGraphic homeAvatarBackdrop,profileAvatarBackdrop,draftAvatarBackdrop;
         private TMP_Text goldCount,levelLabel,heartCount,heartStatus,profileName,profileLevel,joined,playHint,draftName,error,noticeTitle,noticeBody;
         private TMP_InputField nameInput;
         private Button playButton;
@@ -39,6 +41,7 @@ namespace CarJam
         {
             profile=Object("ProfileModal");edit=Object("EditModal");notice=Object("NoticeModal");
             homeAvatar=Find<Image>("Header/ProfileButton/Avatar");profileAvatar=Find<Image>("ProfileModal/Window/UserCard/Avatar/Art");draftAvatar=Find<Image>("EditModal/Window/Preview/Avatar/Art");
+            homeAvatarBackdrop=transform.Find("Header/ProfileButton/SharedAvatarBackground")?.GetComponent<AvatarBackdropGraphic>();profileAvatarBackdrop=transform.Find("ProfileModal/Window/UserCard/Avatar/Inset")?.GetComponent<AvatarBackdropGraphic>();draftAvatarBackdrop=transform.Find("EditModal/Window/Preview/Avatar/FrameBackground")?.GetComponent<AvatarBackdropGraphic>();
             goldCount=Find<TMP_Text>("Header/Coins/Count");
             heart=Find<Image>("Header/Hearts/Heart");heartCount=Find<TMP_Text>("Header/Hearts/Count");heartStatus=Find<TMP_Text>("Header/Hearts/Status");
             levelLabel=Find<TMP_Text>("PlayButton/LevelLabel");playLabelColor=levelLabel.color;playHint=Find<TMP_Text>("PlayHint");playButton=Find<Button>("PlayButton");playImage=playButton.GetComponent<Image>();
@@ -56,7 +59,7 @@ namespace CarJam
             Click("EditModal/Window/CloseButton",CancelEdit,false);Click("EditModal/Window/SaveButton",SaveProfile,false);
             Click("EditModal/Window/Preview/EditNameButton",()=>SelectTab(3));
             for(int i=0;i<4;i++){int index=i;Click("EditModal/Window/Tabs/Tab"+i,()=>SelectTab(index));}
-            for(int i=0;i<9;i++){int index=i;Click("EditModal/Window/AvatarContent/Avatar"+i,()=>SelectAvatar(index));}
+            for(int i=0;i<9;i++){int index=i;Click("EditModal/Window/AvatarContent/Avatar"+i,()=>SelectAvatar(index),false);}
             Click("NoticeModal/Window/CloseButton",CloseNotice,false);Click("NoticeModal/Window/OkayButton",CloseNotice,false);
             nameInput.onValueChanged.AddListener(value=>{draftPlayerName=value;RefreshDraft();});
             nameInput.onSubmit.AddListener(_=>SaveProfile());
@@ -83,8 +86,9 @@ namespace CarJam
             if(!force&&state==lastState)return;lastState=state;
             goldCount.text=GoldInventory.Count.ToString("N0");
             if(lastHeartCount>=0&&count>lastHeartCount){var fx=transform.Find("Header/Hearts/RecoveryFX");if(fx!=null)fx.GetComponent<HomeUiAccent>().Burst();}lastHeartCount=count;
-            levelLabel.text="Level "+highest;profileLevel.text=highest.ToString();RefreshPlayLabelState();profileAvatar.sprite=skin.avatars[LocalPlayerProfile.Avatar];homeAvatar.sprite=skin.homeAvatars!=null&&skin.homeAvatars.Length==9?skin.homeAvatars[LocalPlayerProfile.Avatar]:LocalPlayerProfile.Avatar==0&&skin.homeCar!=null?skin.homeCar:skin.avatars[LocalPlayerProfile.Avatar];
+            levelLabel.text="Level "+highest;profileLevel.text=highest.ToString();RefreshPlayLabelState();profileAvatar.sprite=skin.homeAvatars!=null&&skin.homeAvatars.Length==9?skin.homeAvatars[LocalPlayerProfile.Avatar]:skin.avatars[LocalPlayerProfile.Avatar];homeAvatar.sprite=skin.homeAvatars!=null&&skin.homeAvatars.Length==9?skin.homeAvatars[LocalPlayerProfile.Avatar]:LocalPlayerProfile.Avatar==0&&skin.homeCar!=null?skin.homeCar:skin.avatars[LocalPlayerProfile.Avatar];
             profileName.text=LocalPlayerProfile.Name;joined.text=LocalPlayerProfile.Joined;
+            homeAvatarBackdrop?.SetAvatar(LocalPlayerProfile.Avatar);profileAvatarBackdrop?.SetAvatar(LocalPlayerProfile.Avatar);
             heart.sprite=infinite?skin.infiniteHeart:skin.homePlainHeart!=null?skin.homePlainHeart:skin.homeHeart!=null?skin.homeHeart:skin.heart;heartCount.gameObject.SetActive(!infinite);heartCount.text=count.ToString();
             heartStatus.text=LivesInventory.CheatInfinite?"Cheat":LivesInventory.TimedInfinite?LivesInventory.TimedInfiniteClock:count==LivesInventory.Maximum?"Full":recovery;
             playButton.interactable=LivesInventory.CanPlay;playHint.text="";
@@ -141,20 +145,26 @@ namespace CarJam
             edit.SetActive(true);SelectTab(0);RefreshDraft();FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Open,.35f);
         }
         public void CancelEdit(){if(!IsEditing)return;edit.SetActive(false);FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Close,.3f);}
-        public void SelectAvatar(int index){draftAvatarIndex=Mathf.Clamp(index,0,8);RefreshDraft();}
+        public void SelectAvatar(int index)
+        {
+            index=Mathf.Clamp(index,0,8);
+            if(LocalPlayerProfile.IsAvatarLocked(index)){Find<AvatarChoiceView>("EditModal/Window/AvatarContent/Avatar"+index)?.Deny();return;}
+            draftAvatarIndex=index;RefreshDraft();FMODAudioManager.Instance?.PlayClick();
+        }
         public void SelectTab(int index)
         {
             activeTab=Mathf.Clamp(index,0,3);
             Object("EditModal/Window/AvatarContent").SetActive(activeTab==0);
             Object("EditModal/Window/ComingContent").SetActive(activeTab==1||activeTab==2);
             Object("EditModal/Window/NameContent").SetActive(activeTab==3);
-            for(int i=0;i<4;i++)Find<HomeSurfaceGraphic>("EditModal/Window/Tabs/Tab"+i).Configure(i==activeTab?HomeSurfaceGraphic.Surface.Blue:HomeSurfaceGraphic.Surface.Dark,18);
+            for(int i=0;i<4;i++){var tab=Object("EditModal/Window/Tabs/Tab"+i);if(editSkin!=null&&tab.GetComponent<Image>()!=null)tab.GetComponent<Image>().sprite=editSkin.controls[i==activeTab?8:9];else tab.GetComponent<HomeSurfaceGraphic>().Configure(i==activeTab?HomeSurfaceGraphic.Surface.Blue:HomeSurfaceGraphic.Surface.Dark,18);}
             if(activeTab==3){nameInput.Select();nameInput.ActivateInputField();}
         }
         private void RefreshDraft()
         {
-            draftAvatar.sprite=skin.avatars[draftAvatarIndex];draftName.text=draftPlayerName;
-            for(int i=0;i<9;i++){var tile=Object("EditModal/Window/AvatarContent/Avatar"+i);tile.GetComponent<HomeSurfaceGraphic>().Configure(i==draftAvatarIndex?HomeSurfaceGraphic.Surface.Green:HomeSurfaceGraphic.Surface.Silver,28);tile.transform.Find("Selected").gameObject.SetActive(i==draftAvatarIndex);}
+            draftAvatar.sprite=skin.homeAvatars!=null&&skin.homeAvatars.Length==9?skin.homeAvatars[draftAvatarIndex]:skin.avatars[draftAvatarIndex];draftName.text=draftPlayerName;
+            draftAvatarBackdrop?.SetAvatar(draftAvatarIndex);
+            for(int i=0;i<9;i++){var tile=Object("EditModal/Window/AvatarContent/Avatar"+i);var choice=tile.GetComponent<AvatarChoiceView>();if(choice!=null)choice.Refresh(i,i==draftAvatarIndex);else{tile.GetComponent<HomeSurfaceGraphic>().Configure(i==draftAvatarIndex?HomeSurfaceGraphic.Surface.Green:HomeSurfaceGraphic.Surface.Silver,28);tile.transform.Find("Selected").gameObject.SetActive(i==draftAvatarIndex);}}
         }
         public void SaveProfile()
         {
