@@ -152,7 +152,7 @@ namespace CarJam
             Box(page, "TitleBand", 0, 0, Width, band, "#1A3478", "#0E1C4A");
             Box(page, "TitleLine", 0, band - 4, Width, 4, Cream);
             var plate = Box(page, "Title", 81, 22 + topInset, 250, 60, "#FFD54A", "#F5A51A", 20, 4, Cream, 5, "#B4520A");
-            Text(plate.rectTransform, "Label", title, 0, 0, 250, 56, 38, "#FFF7E6", "#B4520A");
+            Text(plate.rectTransform, "Label", title, 0, 0, 250, 60, 38, "#FFF7E6", "#B4520A");
         }
 
         private RectTransform Scroll(RectTransform page, string name, float y, float contentHeight)
@@ -182,29 +182,35 @@ namespace CarJam
             var starter = Box(c, "StarterPack", 23, y, 366, 210, "#A85BEB", "#6E25B8", 24, 4, Cream, 6, "#00000059").rectTransform;
             var tag = Box(starter, "Tag", -4, 14, 150, 38, "#FF5A4E", "#D3231C", 12, 3, Cream);
             Text(tag.rectTransform, "Label", "Starter Pack", 0, 0, 150, 38, 22, "#FFF7E6", "#931410");
-            var badge = Box(starter, "Discount", 186, -16, 54, 54, "#FF7A3A", "#E0281C", 27, 3, Cream, 0, null, 1, UiRoundedBox.Shape.Ellipse);
-            badge.rectTransform.localEulerAngles = new Vector3(0, 0, 15);
-            Text(badge.rectTransform, "Label", "-90%", 0, 0, 54, 54, 16, "#FFFFFF", "#000000");
+            // Discount badge pinned on the card's top-right corner.
+            var badge = Box(starter, "Discount", 366 - 44, -14, 58, 58, "#FF7A3A", "#E0281C", 29, 3, Cream, 3, "#00000059", 1, UiRoundedBox.Shape.Ellipse);
+            Text(badge.rectTransform, "Label", "-90%", 0, 0, 58, 58, 17, "#FFFFFF", "#000000");
+            Rotate(badge.rectTransform, 15);
             Box(starter, "InsetHearts", 12, 64, 70, 128, "#0A1E5A", null, 16, 0, null, 0, null, .35f);
             Icon(starter, "ic_infinite_heart", 18, 80, 58, 52); Text(starter, "Time", "1h", 12, 138, 70, 30, 22, "#FFFFFF", "#000000");
             Box(starter, "InsetItems", 90, 64, 112, 128, "#0A1E5A", null, 16, 0, null, 0, null, .35f);
             Item(starter, "booster_bigroad", 100, 76, 44, 44, "x1"); Item(starter, "booster_showline", 150, 76, 44, 44, "x1"); Item(starter, "ic_heart", 126, 132, 40, 34, "x1");
-            Icon(starter, "ic_coins", 220, 36, 120, 96); Text(starter, "Coins", "1,000", 216, 126, 128, 32, 26, "#FFFFFF", "#000000");
-            BuyButton(starter, 212, 160, 140, 40, 22, "Starter Pack", "ic_coins", StarterPrice, () => Claim("Starter Pack", 1000, 1, 1, 1, 3600));
+            Icon(starter, "ic_coins", 221, 40, 120, 92); Text(starter, "Coins", "1,000", 217, 124, 128, 32, 26, "#FFFFFF", "#000000");
+            BuyButton(starter, 208, 160, 146, 40, 22, "Starter Pack", "ic_coins", StarterPrice, () => Claim("Starter Pack", 1000, 1, 1, 1, 3600));
             y += 226;
 
             var mega = Box(c, "MegaPack", 23, y, 366, 206, "#FFF4E2", "#F5E1B8", 24, 4, "#FFD54A", 6, "#00000059").rectTransform;
-            mega.gameObject.AddComponent<RectMask2D>();
-            var best = Box(mega, "Best", -34, 10, 130, 26, "#FF5A4E", "#D3231C", 0, 2, Cream);
-            best.rectTransform.localEulerAngles = new Vector3(0, 0, 38);
-            Text(best.rectTransform, "Label", "BEST", 0, 0, 130, 26, 16, "#FFFFFF", "#931410");
+            // Clip the ribbon to the card's rounded shape (a RectMask2D would leave square corners).
+            mega.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+            // Diagonal "BEST" ribbon across the top-left corner, clipped by the card's rounded mask.
+            var best = Box(mega, "Best", 24 - 56, 24 - 12, 112, 24, "#FF5A4E", "#D3231C", 0, 2, Cream);
+            Text(best.rectTransform, "Label", "BEST", 0, 0, 112, 24, 15, "#FFFFFF", "#000000");
+            Rotate(best.rectTransform, 45);
             Icon(mega, "ic_coins", 36, 10, 140, 106); Text(mega, "Coins", "10,000", 26, 98, 160, 34, 28, "#FFFFFF", "#000000");
             Icon(mega, "ic_infinite_heart", 248, 10, 56, 50); Text(mega, "Time", "24h", 272, 46, 50, 24, 18, "#FFFFFF", "#000000");
             Item(mega, "booster_bigroad", 196, 72, 44, 44, "x5"); Item(mega, "booster_showline", 252, 72, 44, 44, "x5"); Item(mega, "ic_heart", 306, 74, 40, 36, "x5");
-            var bar = Box(mega, "Footer", 0, 138, 366, 72, "#3F86F5", "#1448D0").rectTransform;
-            Box(bar, "Line", 0, 0, 366, 3, Cream);
-            Text(bar, "Name", "Mega Pack", 18, 10, 170, 50, 28, "#FFF7E6", "#0B2F96", TextAlignmentOptions.Left);
-            BuyButton(bar, 196, 12, 150, 42, 22, "Mega Pack", "ic_coins", MegaPrice, () => Claim("Mega Pack", 10000, 5, 5, 5, 86400));
+            // Footer sits inside the 4 px border; its bottom corners use the border's inner radius (24 - 4).
+            var footer = Box(mega, "Footer", 4, 134, 358, 68, "#3F86F5", "#1448D0", 20);
+            footer.SetSquareCorners(true, false);
+            var bar = footer.rectTransform;
+            Box(bar, "Line", 0, 0, 358, 3, Cream);
+            Text(bar, "Name", "Mega Pack", 16, 9, 176, 52, 28, "#FFF7E6", "#0B2F96", TextAlignmentOptions.Left);
+            BuyButton(bar, 196, 13, 146, 44, 22, "Mega Pack", "ic_coins", MegaPrice, () => Claim("Mega Pack", 10000, 5, 5, 5, 86400));
             y += 222;
 
             Section(c, y, "Coins", "#FFC24A", "#F07A12", "#9A3F05"); y += 56;
@@ -212,12 +218,12 @@ namespace CarJam
             for (int i = 0; i < amounts.Length; i++)
             {
                 int amount = amounts[i]; string price = CoinPrices[i], coinIcon = i == 0 ? "ic_coin" : "ic_coins";
-                float x = 23 + (i % 3) * 124, yy = y + (i / 3) * 190, sc = .62f + .08f * i;
-                var card = Box(c, "Coins" + amount, x, yy, 118, 176, "#3F86F5", "#1448D0", 24, 4, Cream, 6, "#00000059").rectTransform;
-                var face = Box(card, "Face", 6, 6, 98, 104, "#FFF4E2", "#F5E1B8", 14).rectTransform;
-                Icon(face, i == 0 ? "ic_coin" : "ic_coins", 49 - 46 * sc, 8 + (1 - sc) * 30, 92 * sc, 80 * sc);
-                Text(face, "Amount", amount.ToString("N0"), 0, 72, 98, 28, 22, "#FFFFFF", "#000000");
-                BuyButton(card, 8, 120, 94, 38, 18, amount.ToString("N0") + " Coins", coinIcon, price, () => Claim(amount.ToString("N0") + " coins", amount, 0, 0, 0, 0));
+                float x = 23 + (i % 3) * 124, yy = y + (i / 3) * 180, sc = .62f + .08f * i;
+                var card = Box(c, "Coins" + amount, x, yy, 118, 168, "#3F86F5", "#1448D0", 24, 4, Cream, 6, "#00000059").rectTransform;
+                var face = Box(card, "Face", 8, 8, 102, 104, "#FFF4E2", "#F5E1B8", 16).rectTransform;
+                Icon(face, coinIcon, 51 - 46 * sc, 6 + (1 - sc) * 30, 92 * sc, 80 * sc);
+                Text(face, "Amount", amount.ToString("N0"), 0, 74, 102, 28, 22, "#FFFFFF", "#000000");
+                BuyButton(card, 8, 120, 102, 40, 18, amount.ToString("N0") + " Coins", coinIcon, price, () => Claim(amount.ToString("N0") + " coins", amount, 0, 0, 0, 0));
             }
             TitleBand(page, "Shop");
             return page;
@@ -285,7 +291,7 @@ namespace CarJam
             for (int i = 0; i < filters.Length; i++)
             {
                 int index = i;
-                var pill = Box(page, "Filter" + i, 18 + i * 126, 205 + t, 120, 44, "#C77DFF", "#7A2BD6", 22, 3, Cream, 3, "#4A1585");
+                var pill = Box(page, "Filter" + i, 20 + i * 126, 205 + t, 120, 44, "#C77DFF", "#7A2BD6", 22, 3, Cream, 3, "#4A1585");
                 Text(pill.rectTransform, "Label", filters[i], 0, 0, 120, 44, i == 2 ? 16 : 19, "#FFF7E6", "#3A0F70");
                 Click(pill.rectTransform, () => { rankFilter = index; RefreshRank(); });
             }
@@ -341,24 +347,25 @@ namespace CarJam
                 var m = medal[rank - 1];
                 var outer = Box(row, "Medal", 10, 11, 40, 44, m[0], m[1], 0, 0, null, 0, null, 1, UiRoundedBox.Shape.Hexagon);
                 outer.rectTransform.localEulerAngles = new Vector3(0, 0, 90);
-                outer.rectTransform.pivot = new Vector2(.5f, .5f); outer.rectTransform.anchoredPosition = new Vector2(30, -33); outer.rectTransform.sizeDelta = new Vector2(44, 40);
-                Text(row, "Rank", rank.ToString(), 10, 11, 40, 44, 22, "#FFFFFF", "#000000");
+                outer.rectTransform.pivot = new Vector2(.5f, .5f); outer.rectTransform.anchoredPosition = new Vector2(31, -34); outer.rectTransform.sizeDelta = new Vector2(44, 40);
+                Text(row, "Rank", rank.ToString(), 11, 12, 40, 44, 22, "#FFFFFF", "#000000");
             }
-            else Text(row, "Rank", rank.ToString(), 2, 0, 56, 62, rank < 100 ? 24 : 19, you ? "#FFF7E6" : "#16306A", you ? "#000000" : null);
-            Avatar(row, avatar, background, 60, 5, 54);
-            Text(row, "Name", name, 124, 4, 170, 30, 21, you ? "#0E3A06" : "#16306A", null, TextAlignmentOptions.Left);
-            Icon(row, "pf_shield", 124, 35, 20, 22);
-            Text(row, "Team", team, 148, 34, 150, 24, 15, you ? "#2B5E12" : "#9A6A3A", null, TextAlignmentOptions.Left);
-            Text(row, "LevelLabel", rankTab == 1 ? "Score" : "Level", 292, 2, 82, 22, 14, you ? "#0E3A06" : "#9A6A3A");
-            var value = Box(row, "Level", 292, 27, 82, 30, you ? "#1E5A0A" : "#E2D2AE", null, 12, 0, null, 0, null, you ? .5f : 1).rectTransform;
+            else Text(row, "Rank", rank.ToString(), 3, 0, 56, 68, rank < 100 ? 24 : 19, you ? "#FFF7E6" : "#16306A", you ? "#000000" : null);
+            Avatar(row, avatar, background, 62, 7, 54);
+            Text(row, "Name", name, 126, 7, 164, 28, 21, you ? "#0E3A06" : "#16306A", null, TextAlignmentOptions.Left);
+            Icon(row, "pf_shield", 126, 37, 20, 22);
+            Text(row, "Team", team, 150, 37, 140, 22, 15, you ? "#2B5E12" : "#9A6A3A", null, TextAlignmentOptions.Left);
+            Text(row, "LevelLabel", rankTab == 1 ? "Score" : "Level", 294, 7, 82, 20, 14, you ? "#0E3A06" : "#9A6A3A");
+            var value = Box(row, "Level", 294, 29, 82, 30, you ? "#1E5A0A" : "#E2D2AE", null, 12, 0, null, 0, null, you ? .5f : 1).rectTransform;
             Text(value, "Value", level.ToString(), 0, 0, 82, 30, 20, you ? "#FFFFFF" : "#16306A", you ? "#000000" : null);
         }
 
         private void Avatar(RectTransform parent, int avatar, string background, float x, float y, float size)
         {
-            var frame = Box(parent, "Avatar", x, y, size, size, "#FFD54A", "#F5A51A", size * .26f, 3, Cream).rectTransform;
-            var face = Box(frame, "Face", 4, 4, size - 8, size - 8, background, null, size * .2f).rectTransform;
-            Icon(face, "av_" + Mathf.Clamp(avatar, 0, 8), 2, 4, size - 12, size - 14);
+            float radius = size * .26f;
+            var frame = Box(parent, "Avatar", x, y, size, size, "#FFD54A", "#F5A51A", radius, 3, Cream).rectTransform;
+            var face = Box(frame, "Face", 4, 4, size - 8, size - 8, background, null, radius - 4).rectTransform;
+            Icon(face, "av_" + Mathf.Clamp(avatar, 0, 8), 2, 3, size - 12, size - 14);
         }
 
         // ------------------------------------------------------------------ Garage
@@ -435,24 +442,23 @@ namespace CarJam
                 float x = 12 + (slot % 3) * 132, y = 4 + (slot / 3) * 170; slot++;
                 bool isEquipped = car == equipped;
                 var card = Box(list, "Car" + car, x, y, 124, 158, "#FFF8EA", "#F5E1B8", 20, 4, isEquipped ? "#7EDB3C" : Cream, 5, "#00000059").rectTransform;
-                Box(card, "Frame", 6, 6, 104, 82, "#FFD54A", "#F5A51A", 16, 0, null, 3, "#B4700A");
-                var face = Box(card, "Face", 10, 10, 96, 74, backgrounds[car], null, 12).rectTransform;
-                Icon(face, "av_" + car, 8, 2, 80, 70);
+                Box(card, "Frame", 8, 8, 108, 82, "#FFD54A", "#F5A51A", 12, 0, null, 3, "#B4700A");
+                var face = Box(card, "Face", 12, 12, 100, 74, backgrounds[car], null, 8).rectTransform;
+                Icon(face, "av_" + car, 10, 2, 80, 70);
                 if (locked)
                 {
-                    Box(face, "Dim", 0, 0, 96, 74, "#283246", null, 12, 0, null, 0, null, .55f);
-                    Icon(card, "booster_locked", 36, 22, 44, 46);
+                    Box(face, "Dim", 0, 0, 100, 74, "#283246", null, 8, 0, null, 0, null, .55f);
+                    Icon(card, "booster_locked", 40, 26, 44, 46);
                 }
-                Text(card, "Name", GarageInventory.Name(car), 0, 88, 116, 22, 15, "#16306A");
+                Text(card, "Name", GarageInventory.Name(car), 4, 93, 116, 22, 15, "#16306A");
                 int index = car;
-                if (isEquipped) Pill(card, "Equipped", 8, 112, 100, 32, "#7EDB3C", "#3CA21A", "#2B7A10", "Equipped", 15);
-                else if (owned) Click(Pill(card, "Select", 8, 112, 100, 32, "#3F86F5", "#1448D0", "#0B2F96", "Select", 16), () => { GarageInventory.Equip(index); RefreshGarage(); });
-                else if (locked) Pill(card, "Locked", 8, 112, 100, 32, "#8C9AAA", "#5A6B80", "#3A4656", "Lv " + GarageInventory.UnlockLevel(car), 16);
+                if (isEquipped) Pill(card, "Equipped", 8, 118, 108, 32, "#7EDB3C", "#3CA21A", "#2B7A10", "Equipped", 15);
+                else if (owned) Click(Pill(card, "Select", 8, 118, 108, 32, "#3F86F5", "#1448D0", "#0B2F96", "Select", 16), () => { GarageInventory.Equip(index); RefreshGarage(); });
+                else if (locked) Pill(card, "Locked", 8, 118, 108, 32, "#8C9AAA", "#5A6B80", "#3A4656", "Lv " + GarageInventory.UnlockLevel(car), 16);
                 else
                 {
-                    var buy = Pill(card, "Buy", 8, 112, 100, 32, "#7EDB3C", "#3CA21A", "#2B7A10", GarageInventory.Price(car).ToString("N0"), 16);
-                    buy.Find("Label").GetComponent<TMP_Text>().rectTransform.offsetMin = new Vector2(16, 0);
-                    Icon(buy, "ic_coin", 10, 5, 22, 22);
+                    var buy = Pill(card, "Buy", 8, 118, 108, 32, "#7EDB3C", "#3CA21A", "#2B7A10", GarageInventory.Price(car).ToString("N0"), 16);
+                    PriceIcon(buy, 108, 32, 22);
                     Click(buy, () =>
                     {
                         int price = GarageInventory.Price(index); string carName = GarageInventory.Name(index);
@@ -467,7 +473,7 @@ namespace CarJam
                 }
                 if (isEquipped)
                 {
-                    var check = Box(card, "Check", 96, -10, 28, 28, "#7EDB3C", "#3CA21A", 14, 3, Cream, 0, null, 1, UiRoundedBox.Shape.Ellipse).rectTransform;
+                    var check = Box(card, "Check", 102, -8, 28, 28, "#7EDB3C", "#3CA21A", 14, 3, Cream, 0, null, 1, UiRoundedBox.Shape.Ellipse).rectTransform;
                     Text(check, "Tick", "✓", 0, 0, 28, 28, 17, "#FFFFFF");
                 }
             }
@@ -508,15 +514,15 @@ namespace CarJam
             Box(page, "PrizePanel", 30, p + 12, 352, 92, "#8A1020", "#6E0C1A", 30);
             Icon(page, "ic_coins", 88, p + 14, 70, 56); Ribbon(page, 82, p + 56, "3000");
             Icon(page, "art_front_car", 172, p + 16, 70, 66);
-            Icon(page, "booster_bigroad", 268, p + 16, 46, 48); Icon(page, "booster_showline", 290, p + 22, 42, 44); Ribbon(page, 258, p + 56, "x3");
-            var bar = Box(page, "Progress", 52, p + 94, 310, 30, "#16306A", null, 15, 3, "#FFB23A", 3, "#00000059").rectTransform;
+            Icon(page, "booster_bigroad", 257, p + 16, 46, 48); Icon(page, "booster_showline", 279, p + 22, 42, 44); Ribbon(page, 248, p + 56, "x3");
+            var bar = Box(page, "Progress", 51, p + 94, 310, 30, "#16306A", null, 15, 3, "#FFB23A", 3, "#00000059").rectTransform;
             Box(bar, "Fill", 3, 3, 6, 24, "#7EDB3C", "#3CA21A", 10);
             Text(bar, "Value", "2/135", 0, 0, 310, 30, 20, "#FFF7E6", "#000000");
             var prize = Box(page, "GrandPrize", 126, p + 80, 160, 24, "#FFD54A", "#F5A51A", 12, 2, Cream).rectTransform;
             Text(prize, "Label", "Grand Prize", 0, 0, 160, 24, 17, "#7A3A05");
             var card = Box(page, "CardIcon", 16, p + 82, 48, 56, "#F4F0FF", "#D8CCF5", 10, 3, Cream, 3, "#00000059").rectTransform;
             card.localEulerAngles = new Vector3(0, 0, 10); Icon(card, "ic_cards", 4, 8, 36, 36);
-            Icon(page, "ic_rank", 346, p + 76, 56, 52);
+            Icon(page, "ic_rank", 340, p + 76, 56, 52);
             float grid = p + 148;
             Box(page, "GridBackground", 0, grid, Width, height - grid, "#16306A", "#0B1A44");
             var timer = Box(page, "Timer", 150, p + 130, 112, 30, "#8A1020", "#6E0C1A", 15, 2, "#FFD54A").rectTransform;
@@ -526,7 +532,7 @@ namespace CarJam
             for (int i = 0; i < Albums.Length; i++)
             {
                 var a = Albums[i];
-                float x = 8 + (i % 3) * 134, y = 4 + (i / 3) * 172;
+                float x = 6 + (i % 3) * 134, y = 4 + (i / 3) * 172;
                 var album = Node(albums, "Album/" + a.name, x, y, 132, 156);
                 Box(album, "Border", 4, 0, 124, 112, Cream, null, 0, 0, null, 0, null, 1, UiRoundedBox.Shape.Hexagon);
                 Box(album, "Outer", 8, 4, 116, 104, a.top, a.bottom, 0, 0, null, 0, null, 1, UiRoundedBox.Shape.Hexagon);
@@ -535,7 +541,7 @@ namespace CarJam
                 var label = Box(album, "Label", 12, 86, 108, 32, a.top, a.bottom, 12, 3, Cream, 3, "#00000059").rectTransform;
                 Text(label, "Name", a.name, 0, 0, 108, 32, 20, "#FFF7E6", "#0B1A44");
                 var progress = Box(album, "Progress", 10, 126, 96, 26, "#16306A", null, 13, 2, "#4FA8FF").rectTransform;
-                Text(progress, "Value", "0/9", 0, 0, 80, 26, 18, "#FFFFFF", "#000000");
+                Text(progress, "Value", "0/9", 0, 0, 84, 26, 18, "#FFFFFF", "#000000");
                 Icon(album, a.reward, 88, 116, 40, 36);
                 Text(album, "Reward", a.value, 92, 134, 40, 20, 15, "#FFFFFF", "#000000");
                 string albumName = a.name;
@@ -568,7 +574,7 @@ namespace CarJam
             var window = Box(confirm, "Window", x, y, w, h, "#FFF4E2", "#F5E1B8", 28, 5, "#FFD54A", 7, "#00000066");
             window.raycastTarget = true;
             var plate = Box(window.rectTransform, "Header", 45, -26, 250, 58, "#FFD54A", "#F5A51A", 20, 4, Cream, 5, "#B4520A");
-            Text(plate.rectTransform, "Label", "Confirm", 0, 0, 250, 54, 34, "#FFF7E6", "#B4520A");
+            Text(plate.rectTransform, "Label", "Confirm", 0, 0, 250, 58, 34, "#FFF7E6", "#B4520A");
             Box(window.rectTransform, "IconBack", 120, 46, 100, 88, "#3F86F5", "#1448D0", 20, 3, Cream);
             Icon(window.rectTransform, icon, 128, 52, 84, 76);
             Text(window.rectTransform, "Title", title, 20, 144, w - 40, 36, 28, "#FFFFFF", "#16306A");
@@ -579,8 +585,7 @@ namespace CarJam
             var buy = Pill(window.rectTransform, "Buy", 180, 246, 136, 54, "#7EDB3C", "#3CA21A", "#2B7A10", coinPrice ? price : "Buy", 24);
             if (coinPrice)
             {
-                buy.Find("Label").GetComponent<TMP_Text>().rectTransform.offsetMin = new Vector2(24, 0);
-                Icon(buy, "ic_coin", 14, 12, 30, 30);
+                PriceIcon(buy, 136, 54, 30);
             }
             Click(buy, () => { CloseConfirm(); onConfirm?.Invoke(); });
 
@@ -690,7 +695,12 @@ namespace CarJam
             var rect = Node(parent, name, x, y, w, h);
             var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
             text.font = font; text.text = value; text.fontSize = size; text.color = C(color);
-            text.alignment = align; text.raycastTarget = false;
+            // Geometry ("Midline") alignment centres the visible glyphs, not the font's ascender/descender box,
+            // so labels sit in the visual middle of buttons and plates.
+            text.alignment = align == TextAlignmentOptions.Center ? TextAlignmentOptions.Midline
+                : align == TextAlignmentOptions.Left ? TextAlignmentOptions.MidlineLeft
+                : align == TextAlignmentOptions.Right ? TextAlignmentOptions.MidlineRight : align;
+            text.raycastTarget = false;
             text.textWrappingMode = TextWrappingModes.NoWrap; text.overflowMode = TextOverflowModes.Overflow;
             text.enableAutoSizing = true; text.fontSizeMax = size; text.fontSizeMin = size * .6f;
             if (outline != null) { text.outlineWidth = .22f; text.outlineColor = C(outline); }
@@ -706,6 +716,35 @@ namespace CarJam
             return box.rectTransform;
         }
 
+        /// <summary>Puts an icon in front of a pill's label and centres icon + label together.</summary>
+        private void PriceIcon(RectTransform pill, float w, float h, float iconSize, string sprite = "ic_coin")
+        {
+            var label = pill.Find("Label").GetComponent<TMP_Text>();
+            label.enableAutoSizing = false;
+            const float gap = 3;
+            float textWidth = label.GetPreferredValues(label.text, 1000, h).x;
+            float start = Mathf.Max(4, (w - (iconSize + gap + textWidth)) / 2);
+            Icon(pill, sprite, start, (h - iconSize) / 2, iconSize, iconSize);
+            label.alignment = TextAlignmentOptions.MidlineLeft;
+            label.rectTransform.offsetMin = new Vector2(start + iconSize + gap, 0);
+            label.rectTransform.offsetMax = Vector2.zero;
+        }
+
+        /// <summary>Rotates a Figma-placed node around its own centre (Figma rotates around the centre too).</summary>
+        private static void Rotate(RectTransform rect, float degrees)
+        {
+            CenterPivot(rect);
+            rect.localEulerAngles = new Vector3(0, 0, degrees);
+        }
+
+        /// <summary>Moves the pivot to the centre without moving the node, so scaling and rotation happen around the middle.</summary>
+        private static void CenterPivot(RectTransform rect)
+        {
+            var pivot = new Vector2(.5f, .5f);
+            rect.anchoredPosition += Vector2.Scale(pivot - rect.pivot, rect.sizeDelta);
+            rect.pivot = pivot;
+        }
+
         private static RectTransform Click(RectTransform target, System.Action action)
         {
             var graphic = target.GetComponent<Graphic>();
@@ -714,6 +753,7 @@ namespace CarJam
             var button = target.gameObject.AddComponent<Button>();
             button.targetGraphic = graphic; button.transition = Selectable.Transition.None;
             button.onClick.AddListener(() => { FMODAudioManager.Instance?.PlayClick(); action(); });
+            CenterPivot(target); // press squash shrinks towards the middle, not the top-left corner
             target.gameObject.AddComponent<UiPressScale>();
             return target;
         }

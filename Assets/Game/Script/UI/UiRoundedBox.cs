@@ -17,6 +17,7 @@ namespace CarJam
         [SerializeField] private Shape shape;
         [SerializeField] private Color top = Color.white, bottom = Color.white, border = Color.clear, shadow = Color.clear;
         [SerializeField] private float radius = 20, borderWidth, shadowOffset;
+        [SerializeField] private bool squareTop, squareBottom;
         private static readonly List<Vector2> points = new List<Vector2>(96);
 
         public void Configure(Shape kind, Color topColor, Color bottomColor, float corner, float borderSize, Color borderColor, float dropOffset, Color dropColor)
@@ -28,6 +29,8 @@ namespace CarJam
 
         public void SetColors(Color topColor, Color bottomColor) { top = topColor; bottom = bottomColor; SetVerticesDirty(); }
         public void SetBorder(float size, Color value) { borderWidth = size; border = value; SetVerticesDirty(); }
+        /// <summary>Keeps the top or bottom corners square, e.g. for a footer that sits inside a rounded card.</summary>
+        public void SetSquareCorners(bool top, bool bottom) { squareTop = top; squareBottom = bottom; SetVerticesDirty(); }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
@@ -98,22 +101,18 @@ namespace CarJam
                     break;
                 default:
                     float r = Mathf.Min(corner, Mathf.Min(rect.width, rect.height) * .5f);
-                    if (r <= .01f)
-                    {
-                        points.Add(new Vector2(rect.xMin, rect.yMax)); points.Add(new Vector2(rect.xMax, rect.yMax));
-                        points.Add(new Vector2(rect.xMax, rect.yMin)); points.Add(new Vector2(rect.xMin, rect.yMin));
-                        break;
-                    }
-                    Corner(new Vector2(rect.xMax - r, rect.yMax - r), r, 90, 0);
-                    Corner(new Vector2(rect.xMax - r, rect.yMin + r), r, 0, -90);
-                    Corner(new Vector2(rect.xMin + r, rect.yMin + r), r, -90, -180);
-                    Corner(new Vector2(rect.xMin + r, rect.yMax - r), r, 180, 90);
+                    float rt = squareTop ? 0 : r, rb = squareBottom ? 0 : r;
+                    Corner(new Vector2(rect.xMax - rt, rect.yMax - rt), rt, 90, 0);
+                    Corner(new Vector2(rect.xMax - rb, rect.yMin + rb), rb, 0, -90);
+                    Corner(new Vector2(rect.xMin + rb, rect.yMin + rb), rb, -90, -180);
+                    Corner(new Vector2(rect.xMin + rt, rect.yMax - rt), rt, 180, 90);
                     break;
             }
         }
 
         private static void Corner(Vector2 center, float r, float from, float to)
         {
+            if (r <= .01f) { points.Add(center); return; }
             const int steps = 8;
             for (int i = 0; i <= steps; i++)
             {
