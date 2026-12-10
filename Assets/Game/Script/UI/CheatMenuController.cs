@@ -140,7 +140,7 @@ namespace CarJam
         public void ResetProgress()
         {
             if(!unlocked||!IsMenuOpen)return;
-            if(!resetArmed){resetArmed=true;resetProgress.GetComponentInChildren<TMP_Text>().text="Confirm Reset";message.text="Reset levels, hearts and boosters?\nPress Confirm Reset again; X cancels.";return;}
+            if(!resetArmed){resetArmed=true;resetProgress.GetComponentInChildren<TMP_Text>().text="Confirm Reset";message.text="Reset levels, hearts, boosters and garage?\nPress Confirm Reset again; X cancels.";return;}
             LevelProgress.ResetProgress();resetArmed=false;resetProgress.GetComponentInChildren<TMP_Text>().text="Reset Progress";message.text="Progress reset to Level 1.";
             FMODAudioManager.Instance?.PlayClick();RefreshView();
             if(loader!=null){CloseMenu();loader.ReturnToHome();}

@@ -83,7 +83,7 @@ namespace CarJam
         {
             if (current == null || layout == null) return;
             if (layout.ScreenBounds != builtBounds || layout.SafeBounds != builtSafe) { Rebuild(); return; }
-            string state = GoldInventory.Count + "|" + LocalPlayerProfile.Avatar + "|" + HighestLevel;
+            string state = GoldInventory.Count + "|" + LocalPlayerProfile.Avatar + "|" + HighestLevel + "|" + GarageInventory.Version;
             if (state != lastState) RefreshPage(current);
         }
 
@@ -633,7 +633,7 @@ namespace CarJam
 
         private void RefreshPage(string tab)
         {
-            lastState = GoldInventory.Count + "|" + LocalPlayerProfile.Avatar + "|" + HighestLevel;
+            lastState = GoldInventory.Count + "|" + LocalPlayerProfile.Avatar + "|" + HighestLevel + "|" + GarageInventory.Version;
             if (tab == "Rank") RefreshRank();
             else if (tab == "Garage") RefreshGarage();
         }

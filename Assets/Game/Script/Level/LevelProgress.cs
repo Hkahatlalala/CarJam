@@ -115,6 +115,7 @@ namespace CarJam
             BoosterInventory.ResetProgress();
             LivesInventory.ResetProgress();
             GoldInventory.ResetProgress();
+            GarageInventory.ResetProgress();
             PlayerPrefs.Save();
             activeGameplayLevelIndex = -1;
         }

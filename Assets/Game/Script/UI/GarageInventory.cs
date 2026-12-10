@@ -19,6 +19,9 @@ namespace CarJam
         public static int UnlockLevel(int car) => unlockLevels[Mathf.Clamp(car, 0, Count - 1)];
         public static int Equipped => LocalPlayerProfile.Avatar;
 
+        /// <summary>Bumped whenever ownership changes, so an open Garage page knows to redraw.</summary>
+        public static int Version { get; private set; }
+
         private static int OwnedMask
         {
             get
@@ -38,6 +41,7 @@ namespace CarJam
             if (!GoldInventory.TrySpend(Price(car))) return false;
             PlayerPrefs.SetInt(OwnedKey, OwnedMask | (1 << car));
             PlayerPrefs.Save();
+            Version++;
             return true;
         }
 
@@ -47,6 +51,16 @@ namespace CarJam
             return LocalPlayerProfile.Save(LocalPlayerProfile.Name, car);
         }
 
-        public static void ResetProgress() { PlayerPrefs.DeleteKey(OwnedKey); }
+        /// <summary>
+        /// Back to the starter cars only. The equipped car is the profile avatar and always counts as owned,
+        /// so it goes back to the first starter car too.
+        /// </summary>
+        public static void ResetProgress()
+        {
+            PlayerPrefs.DeleteKey(OwnedKey);
+            LocalPlayerProfile.Save(LocalPlayerProfile.Name, 0);
+            PlayerPrefs.Save();
+            Version++;
+        }
     }
 }
