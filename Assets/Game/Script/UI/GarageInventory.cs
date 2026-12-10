@@ -11,7 +11,7 @@ namespace CarJam
         public const int Count = 9;
         private const string OwnedKey = "CarJam.Garage.Owned.v1";
         private static readonly string[] names = { "Blue Classic", "Red Racer", "Sunny Cab", "Green Eco", "Purple Van", "Pickup", "Rally GT", "City Taxi", "Pink Mini" };
-        private static readonly int[] prices = { 0, 0, 0, 500, 1000, 1500, 2000, 3000, 4000 };
+        private static readonly int[] prices = { 0, 500, 0, 0, 1000, 1500, 2000, 3000, 4000 };
         private static readonly int[] unlockLevels = { 0, 0, 0, 0, 0, 0, 20, 30, 40 };
 
         public static string Name(int car) => names[Mathf.Clamp(car, 0, Count - 1)];
@@ -23,8 +23,8 @@ namespace CarJam
         {
             get
             {
-                // The three starter cars and whatever avatar the profile already uses are always owned.
-                int mask = PlayerPrefs.GetInt(OwnedKey, 0) | 0b111;
+                // Starter cars (0, 2, 3) and whatever avatar the profile already uses are always owned.
+                int mask = PlayerPrefs.GetInt(OwnedKey, 0) | 0b1101;
                 return mask | (1 << Equipped);
             }
         }
