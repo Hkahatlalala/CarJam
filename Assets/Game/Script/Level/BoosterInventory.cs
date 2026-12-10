@@ -47,6 +47,14 @@ namespace CarJam
             return true;
         }
 
+        /// <summary>Adds stock bought or claimed in the Shop. It also counts as unlocking the booster.</summary>
+        public static void Grant(int bigRoad, int showLine)
+        {
+            if (bigRoad > 0) { PlayerPrefs.SetInt(BigRoadCountKey, BigRoadCount + bigRoad); PlayerPrefs.SetInt(BigRoadGrantedKey, 1); }
+            if (showLine > 0) { PlayerPrefs.SetInt(ShowLineCountKey, ShowLineCount + showLine); PlayerPrefs.SetInt(ShowLineGrantedKey, 1); }
+            PlayerPrefs.Save();
+        }
+
         public static void ResetProgress()
         {
             PlayerPrefs.DeleteKey(BigRoadCountKey);

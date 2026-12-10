@@ -34,6 +34,21 @@ namespace CarJam
             Save();
             return true;
         }
+        public static void Add(int amount)
+        {
+            EnsureLoaded();
+            if (amount <= 0) return;
+            wallet.balance = (int)Math.Min(int.MaxValue, (long)wallet.balance + amount);
+            Save();
+        }
+        public static bool TrySpend(int amount)
+        {
+            EnsureLoaded();
+            if (amount < 0 || wallet.balance < amount) return false;
+            wallet.balance -= amount;
+            Save();
+            return true;
+        }
         public static void ResetProgress() { wallet = new Wallet(); Save(); }
         private static void Save() { PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(wallet)); PlayerPrefs.Save(); }
     }

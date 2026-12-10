@@ -89,6 +89,15 @@ namespace CarJam
             timedInfiniteUntil = Math.Min(DateTimeOffset.MaxValue.ToUnixTimeSeconds(), Math.Max(Now, timedInfiniteUntil) + durationSeconds);
             Save();
         }
+        /// <summary>Refill hearts from a Shop pack, never above the normal maximum.</summary>
+        public static void AddHearts(int amount)
+        {
+            if (amount <= 0) return;
+            Refresh();
+            count = Math.Min(Maximum, count + amount);
+            if (count >= Maximum) nextRecovery = 0;
+            Save();
+        }
         /// <summary>Remove a timed reward without changing stored hearts or the cheat override.</summary>
         public static void ClearTimedInfinite() { Refresh(); timedInfiniteUntil = 0; Save(); }
         public static void ResetProgress()

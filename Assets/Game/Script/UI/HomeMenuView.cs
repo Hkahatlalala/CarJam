@@ -49,7 +49,7 @@ namespace CarJam
             noticeTitle=Find<TMP_Text>("NoticeModal/Window/Title");noticeBody=Find<TMP_Text>("NoticeModal/Window/Body");
             profile.SetActive(false);edit.SetActive(false);notice.SetActive(false);
             Click("PlayButton",Play,false);Click("Header/ProfileButton",OpenProfile,false);Click("Header/SettingsButton",OpenSettings,false);
-            Click("Header/Coins/PlusButton",()=>ComingSoon("Coins"));Click("Header/Hearts/PlusButton",OpenLives,false);
+            Click("Header/Coins/PlusButton",()=>SelectNavigation("Shop"));Click("Header/Hearts/PlusButton",OpenLives,false);
             string[] tabs={"Shop","Rank","Home","Garage","Cards"};
             foreach(string tab in tabs){string label=tab;Click("Navigation/"+tab,()=>SelectNavigation(label));}
             Click("ProfileModal/Window/CloseButton",CloseProfile,false);Click("ProfileModal/Window/UserCard/EditButton",OpenEdit,false);
@@ -60,8 +60,11 @@ namespace CarJam
             Click("NoticeModal/Window/CloseButton",CloseNotice,false);Click("NoticeModal/Window/OkayButton",CloseNotice,false);
             nameInput.onValueChanged.AddListener(value=>{draftPlayerName=value;RefreshDraft();});
             nameInput.onSubmit.AddListener(_=>SaveProfile());
+            pages=GetComponent<HomeTabPages>();if(pages==null)pages=gameObject.AddComponent<HomeTabPages>();pages.Initialize(this,catalog);
             Refresh(true);
         }
+        private HomeTabPages pages;
+        public bool IsTabPageOpen=>pages!=null&&pages.IsOpen;
         private void OnDisable(){if(profile!=null)profile.SetActive(false);if(edit!=null)edit.SetActive(false);if(notice!=null)notice.SetActive(false);}
         private void Update()
         {
@@ -69,7 +72,7 @@ namespace CarJam
             if(CheatMenuController.IsModalOpen)return;
             if(Keyboard.current!=null&&Keyboard.current.escapeKey.wasPressedThisFrame)
             {
-                if(IsNoticeOpen)CloseNotice();else if(IsEditing)CancelEdit();else if(IsProfileOpen)CloseProfile();
+                if(IsNoticeOpen)CloseNotice();else if(IsEditing)CancelEdit();else if(IsProfileOpen)CloseProfile();else if(IsTabPageOpen)SelectNavigation("Home");
             }
         }
         private void Refresh(bool force=false)
@@ -165,10 +168,10 @@ namespace CarJam
         public void OpenLives(){livesNotice=true;noticeTitle.text="Lives";notice.SetActive(true);Refresh(true);FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Open,.3f);}
         public void SelectNavigation(string tab)
         {
-            ActiveNavigation=tab;RefreshNavigation();if(tab=="Home")CloseAll();else ComingSoon(tab);
+            ActiveNavigation=tab;RefreshNavigation();if(tab=="Home"){CloseAll();pages?.Hide();}else{edit.SetActive(false);profile.SetActive(false);notice.SetActive(false);livesNotice=false;if(pages!=null)pages.Show(tab);else ComingSoon(tab);}
         }
         private void RefreshNavigation(){var motion=GetComponent<HomeMenuMotion>();if(motion!=null)motion.RefreshNavigation();}
-        public void CloseNotice(){notice.SetActive(false);livesNotice=false;ActiveNavigation="Home";RefreshNavigation();FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Close,.25f);}
-        private void CloseAll(){edit.SetActive(false);profile.SetActive(false);notice.SetActive(false);livesNotice=false;ActiveNavigation="Home";RefreshNavigation();}
+        public void CloseNotice(){notice.SetActive(false);livesNotice=false;if(!IsTabPageOpen){ActiveNavigation="Home";RefreshNavigation();}FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Close,.25f);}
+        private void CloseAll(){edit.SetActive(false);profile.SetActive(false);notice.SetActive(false);livesNotice=false;pages?.Hide();ActiveNavigation="Home";RefreshNavigation();}
     }
 }
