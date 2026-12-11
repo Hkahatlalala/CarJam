@@ -31,6 +31,14 @@ namespace CarJam
             RefreshDisplay(force: false);
         }
 
+        /// <summary>Text colours for a restyled timer (e.g. white on the blue Figma time pill).</summary>
+        public void SetColors(Color normal, Color warning)
+        {
+            normalColor = normal;
+            warningColor = warning;
+            RefreshDisplay(force: true);
+        }
+
         public void RefreshDisplay()
         {
             RefreshDisplay(force: true);

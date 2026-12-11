@@ -8,7 +8,8 @@ namespace CarJam
     /// <summary>
     /// Applies the approved Figma HUD to the booster tray at runtime: the 3D booster
     /// icons (and the grey padlock tile while a booster is locked) replace the old
-    /// flat buttons, the tray loses its backing plate and each slot gets a label.
+    /// flat buttons, the tray loses its backing plate and each unlocked booster shows
+    /// its remaining uses in a red badge. Positions come from HudFigmaLayout.
     /// The existing booster logic (BigRoadBooster, ShowLineBooster) is untouched.
     /// </summary>
     [DisallowMultipleComponent]
@@ -22,6 +23,9 @@ namespace CarJam
             public Button control;
             public string ready;
             public bool alwaysLocked;
+            public TMP_Text countLabel, badgeText;
+            public GameObject badge;
+            public int shownCount = -1;
         }
 
         private Slot[] slots;
@@ -66,13 +70,13 @@ namespace CarJam
             if (plate != null) plate.enabled = false;
             slots = new[]
             {
-                Make("BigRoadButton", "BigRoadIcon", "booster_bigroad", "Big Road", false),
-                Make("LockedBooster2", null, null, "Locked", true),
-                Make("ShowLineButton", "ShowLineIcon", "booster_showline", "Show Line", false),
+                Make("BigRoadButton", "BigRoadIcon", "booster_bigroad", false),
+                Make("LockedBooster2", null, null, true),
+                Make("ShowLineButton", "ShowLineIcon", "booster_showline", false),
             };
         }
 
-        private Slot Make(string buttonName, string iconName, string sprite, string label, bool alwaysLocked)
+        private Slot Make(string buttonName, string iconName, string sprite, bool alwaysLocked)
         {
             var button = transform.Find(buttonName);
             if (button == null) return null;
@@ -93,21 +97,34 @@ namespace CarJam
             slot.art.sprite = slot.readySprite != null && !alwaysLocked ? slot.readySprite : locked;
             // Short drop shadow, as approved in Figma (y 2, small blur).
             var shadow = rect.gameObject.AddComponent<Shadow>();
-            shadow.effectColor = new Color(0, 0, 0, .3f); shadow.effectDistance = new Vector2(0, -4);
+            shadow.effectColor = new Color(0, 0, 0, .3f); shadow.effectDistance = new Vector2(0, -5.5f);
 
-            var font = GetComponentInChildren<TMP_Text>(true);
-            var caption = new GameObject("Caption", typeof(RectTransform)).GetComponent<RectTransform>();
-            caption.gameObject.layer = 5; caption.SetParent(button, false);
-            caption.anchorMin = new Vector2(.5f, 0); caption.anchorMax = new Vector2(.5f, 0); caption.pivot = new Vector2(.5f, 1);
-            var size = ((RectTransform)button).rect.size;
-            caption.sizeDelta = new Vector2(size.x * 1.6f, size.y * .3f); caption.anchoredPosition = new Vector2(0, -size.y * .06f);
-            var text = caption.gameObject.AddComponent<TextMeshProUGUI>();
-            if (font != null) text.font = font.font;
-            text.text = label; text.alignment = TextAlignmentOptions.Center; text.raycastTarget = false;
-            text.enableAutoSizing = true; text.fontSizeMax = size.y * .24f; text.fontSizeMin = 8;
-            text.color = new Color32(0x8A, 0x7A, 0x59, 255);
-            text.textWrappingMode = TextWrappingModes.NoWrap;
+            // No booster names under the buttons (Figma "06 In-game"); a red count badge sits
+            // on the top-right corner of each unlockable booster instead.
+            slot.countLabel = button.Find("BoosterCount")?.GetComponent<TMP_Text>();
+            if (!alwaysLocked) slot.badge = MakeBadge(button, slot.countLabel != null ? slot.countLabel.font : null, out slot.badgeText);
             return slot;
+        }
+
+        private static GameObject MakeBadge(Transform button, TMP_FontAsset font, out TMP_Text label)
+        {
+            const float k = 1080f / 412f;
+            var rect = new GameObject("CountBadge", typeof(RectTransform)).GetComponent<RectTransform>();
+            rect.gameObject.layer = 5; rect.SetParent(button, false); rect.SetAsLastSibling();
+            rect.anchorMin = rect.anchorMax = Vector2.one; rect.pivot = new Vector2(.5f, .5f);
+            rect.anchoredPosition = new Vector2(-5.5f * k, 4.5f * k); rect.sizeDelta = new Vector2(27 * k, 27 * k);
+            var face = rect.gameObject.AddComponent<UiRoundedBox>();
+            face.Configure(UiRoundedBox.Shape.Ellipse, new Color32(0xFF, 0x5A, 0x4E, 255), new Color32(0xD3, 0x23, 0x1C, 255), 0, 2.11f * k, Color.white, 0, Color.clear);
+            face.raycastTarget = false;
+            var textRect = new GameObject("Count", typeof(RectTransform)).GetComponent<RectTransform>();
+            textRect.gameObject.layer = 5; textRect.SetParent(rect, false);
+            textRect.anchorMin = Vector2.zero; textRect.anchorMax = Vector2.one; textRect.offsetMin = textRect.offsetMax = Vector2.zero;
+            label = textRect.gameObject.AddComponent<TextMeshProUGUI>();
+            if (font != null) label.font = font;
+            label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
+            label.enableAutoSizing = true; label.fontSizeMax = 14.8f * k; label.fontSizeMin = 8; label.color = Color.white;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            return rect.gameObject;
         }
 
         private void LateUpdate()
@@ -124,6 +141,13 @@ namespace CarJam
                 bool dim = !isLocked && slot.control != null && !slot.control.interactable;
                 Color tint = dim ? new Color(.78f, .78f, .78f, 1) : Color.white;
                 if (slot.art.color != tint) slot.art.color = tint;
+                if (slot.countLabel != null && slot.countLabel.enabled) slot.countLabel.enabled = false;
+                if (slot.badge != null)
+                {
+                    if (slot.badge.activeSelf == isLocked) slot.badge.SetActive(!isLocked);
+                    int count = slot.ready == "booster_bigroad" ? BoosterInventory.BigRoadCount : BoosterInventory.ShowLineCount;
+                    if (!isLocked && count != slot.shownCount) { slot.shownCount = count; slot.badgeText.text = count.ToString(); }
+                }
                 bool armed = bigRoad != null && bigRoad.IsArmed && slot.ready == "booster_bigroad";
                 slot.art.rectTransform.localScale = Vector3.one * (armed ? 1.1f : 1f);
             }
