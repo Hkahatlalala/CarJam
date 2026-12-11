@@ -37,8 +37,10 @@ namespace CarJamEditor
             try
             {
                 Require(EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).SequenceEqual(Scenes), "Build scene order Loading/HomeScreen/MainGame");
-                LevelCatalog catalog = AssetDatabase.LoadAssetAtPath<LevelCatalog>("Assets/Game/Data/LevelCatalog.asset");
-                Require(catalog != null && catalog.Count == 20, "Campaign catalog has 20 levels");
+                string catalogPath = CarJamLevelSetSwitch.ActiveCatalogPath();
+                LevelCatalog catalog = AssetDatabase.LoadAssetAtPath<LevelCatalog>(catalogPath);
+                int expectedLevels = catalogPath == CarJamLevelSetSwitch.CatalogV2Path ? 50 : 20;
+                Require(catalog != null && catalog.Count == expectedLevels, "Campaign catalog " + Path.GetFileNameWithoutExtension(catalogPath) + " has " + expectedLevels + " levels");
                 for (int i = 0; i < catalog.Count; i++)
                 {
                     Require(catalog.GetLevel(i) != null && LevelLoader.TryParseLevelJson(catalog.GetLevel(i).text, out LevelData data, out _) && data.level == i + 1, "JSON and catalog level " + (i + 1));
