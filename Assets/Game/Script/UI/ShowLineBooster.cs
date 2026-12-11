@@ -31,8 +31,11 @@ namespace CarJam
         public bool IsArmed { get; private set; }
         public bool IsApplying => applyRoutine != null;
         public bool HasPreview => pathView != null && pathView.activeSelf;
-        public bool CanSelect => game != null && levelLoader != null && levelLoader.LoadedLevel != null &&
-            game.State == GameState.Planning && !game.IsPaused && game.InputGate == null && !IsApplying && !AnyRotation();
+        public bool CanSelect => CanSelectSoon && !AnyRotation();
+        // Same as CanSelect but ignores the short tile-rotation animation, so the button does not
+        // flash disabled (dark) every time a tile turns. A tap during a rotation is simply ignored.
+        private bool CanSelectSoon => game != null && levelLoader != null && levelLoader.LoadedLevel != null &&
+            game.State == GameState.Planning && !game.IsPaused && game.InputGate == null && !IsApplying;
 
         private void Awake() => game = GetComponent<GameManager>();
         private void OnEnable()
@@ -74,7 +77,7 @@ namespace CarJam
                     }
                 }
             }
-            if (IsArmed && (!CanSelect || BoosterInventory.ShowLineCount <= 0)) CancelSelection();
+            if (IsArmed && (!CanSelectSoon || BoosterInventory.ShowLineCount <= 0)) CancelSelection();
             if (selectedCar != null && selectedCar.IsFinished) ClearPreview();
             RefreshView();
         }
@@ -153,7 +156,8 @@ namespace CarJam
             if (countLabel != null) countLabel.text = unlocked ? "x" + BoosterInventory.ShowLineCount : "LV " + BoosterInventory.ShowLineUnlockLevel;
             if (button != null)
             {
-                button.interactable = CanSelect && unlocked;
+                bool active = CanSelectSoon && unlocked;
+                if (button.interactable != active) button.interactable = active;
                 button.targetGraphic.color = !unlocked || BoosterInventory.ShowLineCount == 0
                     ? new Color32(208, 218, 226, 255) : IsArmed ? new Color32(174, 139, 247, 255) : new Color32(206, 183, 255, 255);
             }
