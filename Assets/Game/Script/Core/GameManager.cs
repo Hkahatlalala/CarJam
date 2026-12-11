@@ -80,8 +80,10 @@ namespace CarJam
             // Capture coordinates with the press event. Simulator/Input System can update
             // again before MonoBehaviour.Update, clearing the frame flag or touch position.
             if (!context.ReadValueAsButton()) return; // releases come through PassThrough too
-            if (!isReady || IsPaused || Time.frameCount <= ignoreInputThroughFrame) return;
-            if (State != GameState.Planning && !(State == GameState.Running && bigRoadBooster != null && bigRoadBooster.IsArmed)) return;
+            BoardPressesCaptured++;
+            Trace("captured " + context.control.path);
+            if (!isReady || IsPaused || Time.frameCount <= ignoreInputThroughFrame) { Trace("capture ignored: not ready/paused"); return; }
+            if (State != GameState.Planning && !(State == GameState.Running && bigRoadBooster != null && bigRoadBooster.IsArmed)) { Trace("capture ignored: state " + State); return; }
             if (context.control.device is Touchscreen touch)
                 pendingBoardPresses.Enqueue(touch.primaryTouch.position.ReadValue());
             else if (context.control.device is Mouse mouse)
@@ -104,6 +106,10 @@ namespace CarJam
         public GridManager GridManager => gridManager;
         public OilLeakSystem OilLeaks { get; private set; }
         public IGameplayInputGate InputGate { get; set; }
+        /// <summary>Debug trace of the latest board presses (read by CarJam > Debug > Board Input Probe).</summary>
+        public int BoardPressesCaptured { get; private set; }
+        public string LastPressTrace { get; private set; } = "none";
+        private void Trace(string step) => LastPressTrace = $"f{Time.frameCount} {step}";
 
         private void Awake()
         {
@@ -182,7 +188,8 @@ namespace CarJam
 
         public void HandleGameplayPress(Vector2 screenPosition)
         {
-            if (!isReady || !LivesInventory.CanPlay || IsPaused || Time.frameCount <= ignoreInputThroughFrame || IsOverUI(screenPosition)) return;
+            if (!isReady || !LivesInventory.CanPlay || IsPaused || Time.frameCount <= ignoreInputThroughFrame) { Trace("press ignored: ready/lives/paused"); return; }
+            if (IsOverUI(screenPosition)) { Trace($"press over UI at {screenPosition}: {(uiHits.Count > 0 ? uiHits[0].gameObject.name : "?")}"); return; }
             if (showLineBooster != null && showLineBooster.IsApplying) return;
             if (State != GameState.Planning && !(State == GameState.Running && bigRoadBooster != null && bigRoadBooster.IsArmed)) return;
             // Arming a UI button does not start time; the next board press follows the normal timer rule.
@@ -592,6 +599,7 @@ namespace CarJam
             Ray ray = inputCamera.ScreenPointToRay(screenPosition);
             if (!Physics.Raycast(ray, out RaycastHit hit, tileRaycastDistance, tilesMask, QueryTriggerInteraction.Ignore))
             {
+                Trace($"press at {screenPosition} hit no tile");
                 return;
             }
 
@@ -602,7 +610,8 @@ namespace CarJam
                 return;
             }
 
-            TryRotateTile(tile);
+            bool rotated = TryRotateTile(tile);
+            Trace($"press at {screenPosition} tile {tile.name} rotated={rotated} rotatable={tile.IsRotatable} animating={tile.IsAnimating}");
         }
 
         public bool TryRotateTile(RoadTile tile)

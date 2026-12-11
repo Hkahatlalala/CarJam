@@ -27,6 +27,9 @@ namespace CarJamEditor
             sb.Append($"showLine armed={show?.IsArmed} applying={show?.IsApplying} bigRoad armed={big?.IsArmed} ");
             var press = Field("boardPress") as UnityEngine.InputSystem.InputAction;
             sb.Append($"boardPress={(press == null ? "null" : press.enabled.ToString())} queue={(Field("pendingBoardPresses") as System.Collections.ICollection)?.Count}\n");
+            sb.Append($"presses captured={game.BoardPressesCaptured} last: {game.LastPressTrace}\n");
+            var ts = UnityEngine.InputSystem.Touchscreen.current; var ms = UnityEngine.InputSystem.Mouse.current;
+            sb.Append($"touch={(ts == null ? "none" : ts.name + " pressed=" + ts.primaryTouch.press.isPressed + " enabled=" + ts.enabled)} mouse={(ms == null ? "none" : ms.name + " pressed=" + ms.leftButton.isPressed + " enabled=" + ms.enabled)}\n");
             int animating = 0, locked = 0, total = 0;
             if (game.GridManager != null)
                 foreach (var t in game.GridManager.Tiles) { total++; if (t.IsAnimating) animating++; if (!t.IsRotatable) locked++; }
@@ -42,6 +45,17 @@ namespace CarJamEditor
                     EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = p }, hits);
                     if (hits.Count > 0) sb.Append($"UI over tile {t.name} @{p}: {Path(hits[0].gameObject.transform)}\n");
                 }
+            }
+            if (cam != null && game.GridManager != null)
+            {
+                int mask = LayerMask.GetMask("Tiles"), miss = 0;
+                foreach (var t in game.GridManager.Tiles)
+                {
+                    var ray = cam.ScreenPointToRay(cam.WorldToScreenPoint(t.transform.position));
+                    if (!Physics.Raycast(ray, out RaycastHit hit, 500f, mask, QueryTriggerInteraction.Ignore) || hit.collider.GetComponent<RoadTile>() != t)
+                    { miss++; if (miss <= 3) sb.Append($"tile {t.name} not hit by its own ray (hit {(hit.collider ? hit.collider.name : "nothing")})\n"); }
+                }
+                sb.Append($"camera={cam.name} pixelRect={cam.pixelRect} screen={Screen.width}x{Screen.height} tileRayMisses={miss}\n");
             }
             Debug.Log(sb.ToString());
         }
