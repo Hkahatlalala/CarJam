@@ -56,7 +56,11 @@ namespace CarJam
 
         private void OnEnable()
         {
-            boardPress = new InputAction("Board press", InputActionType.Button);
+            // PassThrough, not Button: a Button action with two bindings does conflict resolution and,
+            // if one control misses its release (e.g. the Device Simulator losing a mouse-up), the action
+            // stays "performed" and never fires again, so the board stopped taking taps while UI still
+            // worked. PassThrough reports every press of every control on its own.
+            boardPress = new InputAction("Board press", InputActionType.PassThrough);
             boardPress.AddBinding("<Mouse>/leftButton");
             boardPress.AddBinding("<Touchscreen>/primaryTouch/press");
             boardPress.performed += CaptureBoardPress;
@@ -75,6 +79,7 @@ namespace CarJam
         {
             // Capture coordinates with the press event. Simulator/Input System can update
             // again before MonoBehaviour.Update, clearing the frame flag or touch position.
+            if (!context.ReadValueAsButton()) return; // releases come through PassThrough too
             if (!isReady || IsPaused || Time.frameCount <= ignoreInputThroughFrame) return;
             if (State != GameState.Planning && !(State == GameState.Running && bigRoadBooster != null && bigRoadBooster.IsArmed)) return;
             if (context.control.device is Touchscreen touch)
