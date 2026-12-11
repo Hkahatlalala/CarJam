@@ -1,35 +1,11 @@
 {
   "level": 6,
   "diff": "normal",
-  "time": 45,
+  "time": 75,
   "map": [
     {
-      "t": "L",
-      "r": 3,
-      "o": null,
-      "props": {}
-    },
-    {
       "t": "I",
-      "r": 0,
-      "o": "vehicle",
-      "d": 2,
-      "props": {
-        "type": 0,
-        "color": 0,
-        "timer": null,
-        "leak": false
-      }
-    },
-    {
-      "t": "L",
-      "r": 3,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "L",
-      "r": 2,
+      "r": 1,
       "o": null,
       "props": {}
     },
@@ -40,62 +16,14 @@
       "props": {}
     },
     {
-      "t": "L",
-      "r": 0,
-      "o": null,
-      "props": {}
-    },
-    {
       "t": "I",
       "r": 1,
       "o": null,
       "props": {}
     },
     {
-      "t": "T",
-      "r": 3,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "T",
+      "t": "I",
       "r": 1,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "L",
-      "r": 1,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "T",
-      "r": 2,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "T",
-      "r": 3,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "+",
-      "r": 0,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "L",
-      "r": 3,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "L",
-      "r": 3,
       "o": "home",
       "props": {
         "color": 0
@@ -109,45 +37,23 @@
     },
     {
       "t": "I",
-      "r": 0,
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 3,
       "o": null,
       "props": {}
     },
     {
       "t": "I",
-      "r": 0,
-      "o": "vehicle",
-      "d": 2,
+      "r": 1,
+      "o": "home",
       "props": {
-        "type": 0,
-        "color": 1,
-        "timer": null,
-        "leak": false
+        "color": 1
       }
-    },
-    {
-      "t": "L",
-      "r": 2,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "T",
-      "r": 3,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "L",
-      "r": 3,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "L",
-      "r": 2,
-      "o": null,
-      "props": {}
     },
     {
       "t": "L",
@@ -164,10 +70,104 @@
     {
       "t": "L",
       "r": 3,
-      "o": "home",
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "vehicle",
+      "d": 0,
       "props": {
-        "color": 1
+        "type": 0,
+        "color": 0,
+        "timer": null,
+        "leak": false
       }
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 3,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "+",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": "vehicle",
+      "d": 0,
+      "props": {
+        "type": 0,
+        "color": 1,
+        "timer": null,
+        "leak": false
+      }
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
     }
   ]
 }

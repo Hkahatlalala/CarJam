@@ -10,7 +10,8 @@ import time
 from carjam_gen import build, fix_decoys, scramble
 from carjam_sim import simulate
 from carjam_solver import solve, rotatable
-from carjam_score import score
+from carjam_score import score, score_v4, traps, floors_ok, TIER_V4
+from plan import INTRO_RELIEF
 from plan import PLAN, TIER
 
 K_TIMER = {"N": 4.0, "H": 3.4, "VH": 3.0}
@@ -105,12 +106,18 @@ def gen_level(lv, budget_s=240, want=6, seed=0):
             continue
         if min(len(r) for r in sol["result"]["routes"].values()) < 4:
             continue
-        s = score(L, sol)
+        quick = {"rmin": sol["cost"], "traps": 99}
+        if not floors_ok(tier, lv, quick, lv in INTRO_RELIEF):
+            continue
+        quick["traps"] = traps(L, sol["rot"], sol["result"]["routes"])
+        if not floors_ok(tier, lv, quick, lv in INTRO_RELIEF):
+            continue
+        s = score_v4(L, sol)
         set_timer(L, s, tier)
-        s = score(L, sol)
+        lo, hi = TIER_V4[tier]
         if not (lo <= s["D"] < hi):
             continue
-        if tier == "N" and abs(s["D"] - spec["D"]) > float(os.environ.get("TOL", "9")):
+        if tier == "N" and abs(s["D"] - 0.75 * spec["D"]) > float(os.environ.get("TOL", "8")):
             continue
         if not mechanic_matters(L, spec.get("need")):
             continue

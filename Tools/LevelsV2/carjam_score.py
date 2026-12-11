@@ -107,3 +107,81 @@ def score(level, sol=None, v2_rarity=None):
     return {"D": round(D, 1), "parts": {k: round(v, 1) for k, v in parts.items()}, "rmin": rmin,
             "decision": len(decision), "traps": trap, "shared": shared, "mech": sorted(mech),
             "drive": drive, "t_need": round(t_need, 1)}
+
+
+# ---------------- Difficulty v4 ----------------
+import itertools as _it
+from carjam_solver import car_paths, assign, repair, click_cost
+
+
+def count_solutions(level, cap=24, max_sims=250):
+    """Distinct winning rotation boards reachable from the route combinations the solver enumerates."""
+    m = level["map"]
+    cars = [i for i, c in enumerate(m) if c.get("o") == "vehicle"]
+    per = [car_paths(level, s, 120) for s in cars]
+    if not all(per):
+        return 0
+    wins = set()
+    sims = 0
+    for combo in _it.islice(_it.product(*per), 3000):
+        need, startrot, ok = {}, {}, True
+        for (path, nd, rs), s in zip(combo, cars):
+            startrot[s] = rs
+            for t, ds in nd.items():
+                need.setdefault(t, set()).update(ds)
+        if assign(m, need, startrot, {}) is None:
+            continue
+        rot, res, used = repair(level, combo, cars, need, startrot, depth=6)
+        sims += used
+        if rot is not None:
+            wins.add(tuple(rot))
+            if len(wins) >= cap:
+                break
+        if sims > max_sims:
+            break
+    return len(wins)
+
+
+def score_v4(level, sol=None):
+    m = level["map"]
+    n = int(math.isqrt(len(m)))
+    if sol is None:
+        sol = solve(level)
+    if not sol or sol.get("cost") is None:
+        return None
+    rot = sol["rot"]; res = sol["result"]; routes = res["routes"]
+    rmin = sol["cost"]
+    decision = set(t for r in routes.values() for t in r if rotatable(m[t]) and m[t]["t"] != "+")
+    use = {}
+    for r in routes.values():
+        for t in set(r):
+            use[t] = use.get(t, 0) + 1
+    shared = sum(1 for t, k in use.items() if k >= 2 and m[t].get("o") != "home")
+    mech = mechanics(level)
+    trap = traps(level, rot, routes)
+    sols = count_solutions(level)
+    cars = len(routes)
+    R = min(1, rmin / 16)
+    B = min(1, trap / 5)
+    K = min(1, len(decision) / 20)
+    H = (1 - min(1, math.log2(max(1, sols)) / 5)) * min(1, len(decision) / 12)
+    X = min(1, ((cars - 1) + 2 * shared) / 8)
+    M = min(1, sum(MECH_POINTS[x] for x in mech) / 10)
+    G = (n - 3) / 4
+    parts = {"R": 30 * R, "B": 20 * B, "K": 12 * K, "H": 14 * H, "X": 10 * X, "M": 8 * M, "G": 6 * G}
+    return {"D": round(sum(parts.values()), 1), "parts": {k: round(v, 1) for k, v in parts.items()},
+            "rmin": rmin, "traps": trap, "decision": len(decision), "solutions": sols, "shared": shared,
+            "mech": sorted(mech), "drive": res["time"], "t_need": round(res["time"] + 2.0 * rmin, 1)}
+
+
+TIER_V4 = {"N": (0, 48), "H": (48, 65), "VH": (65, 101)}
+
+
+def floors_ok(tier, lv, s, relief_or_intro):
+    if tier == "VH":
+        return s["rmin"] >= 12 and s["traps"] >= 3
+    if tier == "H":
+        return s["rmin"] >= 8 and s["traps"] >= 2
+    if relief_or_intro:
+        return s["rmin"] >= 2
+    return s["rmin"] >= (3 if lv <= 10 else 4)

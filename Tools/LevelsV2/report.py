@@ -24,8 +24,8 @@ def main():
         cars = sum(1 for c in m if c.get("o") == "vehicle")
         mech = ", ".join(MECH_VI[x] for x in s["mech"]) or "—"
         v2 = M.get("v2") or {}
-        rows.append("| %d | %s | %d×%d | %d | %s | %ds | %s | %d | %s |" % (
-            lv, DIFF_VI[L["diff"]], n, n, cars, mech, L["time"], s["D"], s["rmin"],
+        rows.append("| %d | %s | %d×%d | %d | %s | %ds | %s | %d | %d | %s |" % (
+            lv, DIFF_VI[L["diff"]], n, n, cars, mech, L["time"], s["D"], s["rmin"], s["traps"],
             ("%.0f" % v2["e"]) if v2.get("valid") else "—"))
         clicks = []
         for i, c in enumerate(m):
@@ -41,8 +41,8 @@ def main():
         detail.append("**Level %d** (%s). Xoay theo chiều kim đồng hồ: %s. Tuyến: %s.%s" % (
             lv, VI.get(lv, M["note"]), ", ".join(clicks) or "không", "; ".join(routes), extra))
     with open(out, "w") as f:
-        f.write("# CarJam LevelsV2 – bảng bàn giao\n\nTọa độ (hàng, cột) đếm từ 1, hàng 1 ở trên cùng. D = điểm v3, v2 = điểm tool HTML. Trạng thái: đã mô phỏng theo luật Unity, chưa chơi thử trên engine.\n\n")
-        f.write("| Lv | Độ khó | Lưới | Xe | Cơ chế | Timer | D v3 | Rmin | v2 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
+        f.write("# CarJam LevelsV2 – bảng bàn giao\n\nTọa độ (hàng, cột) đếm từ 1, hàng 1 ở trên cùng. D = điểm v4, Bẫy = số bẫy nhánh, v2 = điểm tool HTML. Trạng thái: đã mô phỏng theo luật Unity, chưa chơi thử trên engine.\n\n")
+        f.write("| Lv | Độ khó | Lưới | Xe | Cơ chế | Timer | D v4 | Rmin | Bẫy | v2 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |\n")
         f.write("\n".join(rows) + "\n\n## Lời giải\n\n" + "\n\n".join(detail) + "\n")
 
 

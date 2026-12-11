@@ -4,64 +4,46 @@
   "time": 45,
   "map": [
     {
-      "t": "I",
+      "t": "L",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
       "r": 1,
       "o": null,
       "props": {}
     },
     {
       "t": "I",
-      "r": 0,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "I",
       "r": 1,
       "o": null,
       "props": {}
     },
     {
-      "t": "I",
-      "r": 0,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "T",
+      "t": "L",
       "r": 2,
       "o": null,
       "props": {}
     },
     {
       "t": "L",
-      "r": 1,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "L",
-      "r": 1,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "T",
-      "r": 0,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "I",
-      "r": 1,
+      "r": 2,
       "o": "home",
       "props": {
         "color": 1
       }
     },
     {
-      "t": "T",
-      "r": 2,
+      "t": "L",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 0,
       "o": null,
       "props": {}
     },
@@ -78,19 +60,37 @@
       }
     },
     {
+      "t": "L",
+      "r": 3,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 3,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
       "t": "T",
       "r": 2,
       "o": null,
       "props": {}
     },
     {
-      "t": "L",
-      "r": 2,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "L",
+      "t": "I",
       "r": 1,
       "o": null,
       "props": {}
@@ -104,18 +104,6 @@
     {
       "t": "L",
       "r": 1,
-      "o": "vehicle",
-      "d": 0,
-      "props": {
-        "type": 0,
-        "color": 0,
-        "timer": null,
-        "leak": true
-      }
-    },
-    {
-      "t": "T",
-      "r": 3,
       "o": null,
       "props": {}
     },
@@ -134,6 +122,12 @@
       }
     },
     {
+      "t": "L",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
       "t": "I",
       "r": 0,
       "o": null,
@@ -141,15 +135,15 @@
     },
     {
       "t": "L",
-      "r": 3,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "L",
-      "r": 1,
-      "o": null,
-      "props": {}
+      "r": 0,
+      "o": "vehicle",
+      "d": 0,
+      "props": {
+        "type": 0,
+        "color": 0,
+        "timer": null,
+        "leak": true
+      }
     },
     {
       "t": "L",
@@ -160,6 +154,12 @@
     {
       "t": "T",
       "r": 3,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
       "o": null,
       "props": {}
     },
