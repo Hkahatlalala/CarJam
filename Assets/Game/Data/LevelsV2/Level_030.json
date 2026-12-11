@@ -1,0 +1,329 @@
+{
+  "level": 30,
+  "diff": "very hard",
+  "time": 105,
+  "map": [
+    {
+      "t": "T",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": "home",
+      "props": {
+        "color": 1
+      }
+    },
+    {
+      "t": "T",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": "vehicle",
+      "d": 0,
+      "props": {
+        "type": 0,
+        "color": 0,
+        "timer": null,
+        "leak": false
+      }
+    },
+    {
+      "t": "L",
+      "r": 3,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "+",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 2,
+      "o": "portal-in",
+      "props": {
+        "id": 1
+      }
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": "home",
+      "props": {
+        "color": 0
+      }
+    },
+    {
+      "t": "T",
+      "r": 3,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 1,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "+",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "+",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 0,
+      "o": "portal-out",
+      "props": {
+        "id": 1
+      }
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 1,
+      "o": "vehicle",
+      "d": 2,
+      "props": {
+        "type": 0,
+        "color": 2,
+        "timer": null,
+        "leak": false
+      }
+    },
+    {
+      "t": "T",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 1,
+      "o": "home",
+      "props": {
+        "color": 2
+      }
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "T",
+      "r": 3,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "+",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "L",
+      "r": 2,
+      "o": null,
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "vehicle",
+      "d": 2,
+      "props": {
+        "type": 0,
+        "color": 1,
+        "timer": null,
+        "leak": false
+      }
+    }
+  ]
+}
