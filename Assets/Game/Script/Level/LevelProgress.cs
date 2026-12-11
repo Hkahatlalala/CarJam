@@ -113,6 +113,7 @@ namespace CarJam
             PlayerPrefs.SetInt(HighestUnlockedLevelKey, 1);
             TutorialProgress.ResetLevelOne();
             BoosterInventory.ResetProgress();
+            BoosterIntroPopup.ResetSeen();
             LivesInventory.ResetProgress();
             GoldInventory.ResetProgress();
             GarageInventory.ResetProgress();
