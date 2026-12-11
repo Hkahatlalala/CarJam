@@ -51,43 +51,56 @@ namespace CarJam
         private Coroutine startCarsRoutine;
         private Coroutine resetRoutine;
         private CrashFlashOverlay crashFlash;
-        private InputAction boardPress;
         private readonly Queue<Vector2> pendingBoardPresses = new Queue<Vector2>();
 
         private void OnEnable()
         {
-            // PassThrough, not Button: a Button action with two bindings does conflict resolution and,
-            // if one control misses its release (e.g. the Device Simulator losing a mouse-up), the action
-            // stays "performed" and never fires again, so the board stopped taking taps while UI still
-            // worked. PassThrough reports every press of every control on its own.
-            boardPress = new InputAction("Board press", InputActionType.PassThrough);
-            boardPress.AddBinding("<Mouse>/leftButton");
-            boardPress.AddBinding("<Touchscreen>/primaryTouch/press");
-            boardPress.performed += CaptureBoardPress;
-            boardPress.Enable();
+            // Board presses are read straight from the pointer devices after every input update.
+            // An InputAction bound to "<Touchscreen>/primaryTouch/press" stopped firing after a crash
+            // reset in the Device Simulator (UI kept working, the board got no presses), so no action
+            // is used any more. onAfterUpdate also keeps the press position before a later update
+            // can clear the frame flag, which is why presses are not polled in Update.
+            InputSystem.onAfterUpdate -= CaptureBoardPresses;
+            InputSystem.onAfterUpdate += CaptureBoardPresses;
         }
 
         private void OnDisable()
         {
             crashFlash?.Clear();
-            boardPress?.Dispose();
-            boardPress = null;
+            InputSystem.onAfterUpdate -= CaptureBoardPresses;
             pendingBoardPresses.Clear();
         }
 
-        private void CaptureBoardPress(InputAction.CallbackContext context)
+        private void CaptureBoardPresses()
         {
-            // Capture coordinates with the press event. Simulator/Input System can update
-            // again before MonoBehaviour.Update, clearing the frame flag or touch position.
-            if (!context.ReadValueAsButton()) return; // releases come through PassThrough too
+            var update = UnityEngine.InputSystem.LowLevel.InputState.currentUpdateType;
+            if (update == UnityEngine.InputSystem.LowLevel.InputUpdateType.Editor || update == UnityEngine.InputSystem.LowLevel.InputUpdateType.BeforeRender) return;
+            if (this == null) { InputSystem.onAfterUpdate -= CaptureBoardPresses; return; }
+            var devices = InputSystem.devices;
+            for (int d = 0; d < devices.Count; d++)
+            {
+                if (!devices[d].enabled) continue;
+                if (devices[d] is Touchscreen touch)
+                {
+                    var touches = touch.touches;
+                    for (int i = 0; i < touches.Count; i++)
+                        if (touches[i].press.wasPressedThisFrame) { CaptureBoardPress(touches[i].position.ReadValue(), touch.name); return; }
+                }
+                else if (devices[d] is Mouse mouse && mouse.leftButton.wasPressedThisFrame)
+                {
+                    CaptureBoardPress(mouse.position.ReadValue(), mouse.name);
+                    return;
+                }
+            }
+        }
+
+        private void CaptureBoardPress(Vector2 position, string source)
+        {
             BoardPressesCaptured++;
-            Trace("captured " + context.control.path);
+            Trace("captured " + source + " " + position);
             if (!isReady || IsPaused || Time.frameCount <= ignoreInputThroughFrame) { Trace("capture ignored: not ready/paused"); return; }
             if (State != GameState.Planning && !(State == GameState.Running && bigRoadBooster != null && bigRoadBooster.IsArmed)) { Trace("capture ignored: state " + State); return; }
-            if (context.control.device is Touchscreen touch)
-                pendingBoardPresses.Enqueue(touch.primaryTouch.position.ReadValue());
-            else if (context.control.device is Mouse mouse)
-                pendingBoardPresses.Enqueue(mouse.position.ReadValue());
+            pendingBoardPresses.Enqueue(position);
         }
 
         public event Action<GameState> StateChanged;
