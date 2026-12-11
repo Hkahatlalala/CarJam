@@ -1,44 +1,28 @@
 {
   "level": 26,
   "diff": "normal",
-  "time": 45,
+  "time": 60,
   "map": [
     {
       "t": "I",
-      "r": 1,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "L",
-      "r": 1,
-      "o": null,
+      "r": 0,
+      "o": "rock",
       "props": {}
     },
     {
       "t": "I",
-      "r": 1,
-      "o": "portal-out",
-      "props": {
-        "id": 1
-      }
+      "r": 0,
+      "o": "rock",
+      "props": {}
     },
     {
-      "t": "T",
-      "r": 3,
+      "t": "L",
+      "r": 0,
       "o": null,
       "props": {}
     },
     {
-      "t": "I",
-      "r": 1,
-      "o": "portal-in",
-      "props": {
-        "id": 1
-      }
-    },
-    {
-      "t": "L",
+      "t": "+",
       "r": 0,
       "o": "home",
       "props": {
@@ -47,50 +31,54 @@
     },
     {
       "t": "I",
-      "r": 1,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "L",
       "r": 0,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "T",
-      "r": 0,
-      "o": null,
+      "o": "rock",
       "props": {}
     },
     {
       "t": "I",
-      "r": 1,
-      "o": null,
-      "props": {}
-    },
-    {
-      "t": "L",
       "r": 0,
-      "o": null,
+      "o": "rock",
       "props": {}
     },
     {
-      "t": "+",
+      "t": "I",
       "r": 0,
-      "o": null,
+      "o": "portal-out",
+      "props": {
+        "id": 1
+      }
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
       "props": {}
     },
     {
-      "t": "T",
-      "r": 2,
-      "o": null,
+      "t": "I",
+      "r": 0,
+      "o": "portal-in",
+      "props": {
+        "id": 1
+      }
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
       "props": {}
     },
     {
-      "t": "L",
-      "r": 1,
-      "o": null,
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
       "props": {}
     },
     {
@@ -99,16 +87,25 @@
       "o": "vehicle",
       "d": 0,
       "props": {
-        "type": 0,
-        "color": 0,
-        "timer": null,
-        "leak": false
+        "color": 0
       }
     },
     {
-      "t": "+",
+      "t": "I",
       "r": 0,
-      "o": null,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
+      "props": {}
+    },
+    {
+      "t": "I",
+      "r": 0,
+      "o": "rock",
       "props": {}
     }
   ]
