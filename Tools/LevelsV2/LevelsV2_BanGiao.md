@@ -2,6 +2,8 @@
 
 Tọa độ (hàng, cột) đếm từ 1, hàng 1 ở trên cùng. D = điểm v4, Bẫy = số bẫy nhánh, v2 = điểm tool HTML. Trạng thái: đã mô phỏng theo luật Unity, chưa chơi thử trên engine.
 
+> **Nhận xét của người dùng (11/12/2026, chưa sửa):** nhiều màn xếp mechanic chưa thật sự có ý nghĩa, không cần dùng/để ý mechanic vẫn thắng được. Người dùng chỉ ghi nhận, chưa quyết định có sửa hay không. Nếu sửa: yêu cầu mỗi mechanic phải nằm trên tuyến bắt buộc hoặc tạo bẫy (bỏ qua nó thì thua).
+
 | Lv | Độ khó | Lưới | Xe | Cơ chế | Timer | D v4 | Rmin | Bẫy | v2 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2 | N | 4×4 | 2 | — | 45s | 19.4 | 4 | 0 | 38 |
