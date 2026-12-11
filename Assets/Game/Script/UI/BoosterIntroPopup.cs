@@ -9,10 +9,11 @@ using UnityEngine.UI;
 namespace CarJam
 {
     /// <summary>
-    /// "NEW BOOSTER!" intro shown once, on the level where a booster unlocks (Big Road L4, Freeze Time L7,
-    /// Show Line L9). Matches Figma "13/14/15 Intro ...": no frame, just an 80% black layer over the game with
+    /// "NEW BOOSTER!" / "NEW OBSTACLE!" intro shown once: boosters on the level where they unlock (Big Road L4,
+    /// Freeze Time L7, Show Line L9); obstacles/mechanics on the first level whose JSON has them (LevelsV2: rock 5,
+    /// oil 12, bomb 21, portal 26, locked road 36, button and gate 42; set 1 test levels 16-20). Matches Figma "13-21 Intro ...": no frame, just an 80% black layer over the game with
     /// the booster icon, its name and one line on how it works. Tap anywhere to close. The game is paused while
-    /// it is open. Seen state is kept in PlayerPrefs ("CarJam.Intro.Booster.&lt;Id&gt;").
+    /// it is open. Seen state is kept in PlayerPrefs ("CarJam.Intro.Booster.&lt;Id&gt;", obstacles too).
     /// Added at runtime to the GameManager object, so no scene wiring is needed.
     /// </summary>
     [DisallowMultipleComponent, RequireComponent(typeof(GameManager))]
@@ -20,20 +21,50 @@ namespace CarJam
     {
         private sealed class Intro
         {
-            public string id, name, line1, line2, sprite;
-            public int level;
+            public string id, kicker, name, line1, line2, sprite;
+            public int level;                               // boosters: shown on this level number
+            public System.Func<LevelData, bool> appearsIn;  // obstacles: shown on the first level that has it
             public Color glow;
         }
 
+        private const string NewBooster = "NEW BOOSTER!", NewObstacle = "NEW OBSTACLE!", NewMechanic = "NEW MECHANIC!";
+
         private static readonly Intro[] Intros =
         {
-            new Intro { id = "BigRoad", level = BoosterInventory.BigRoadUnlockLevel, name = "BIG ROAD", sprite = "booster_bigroad",
+            new Intro { id = "BigRoad", kicker = NewBooster, level = BoosterInventory.BigRoadUnlockLevel, name = "BIG ROAD", sprite = "booster_bigroad",
                 line1 = "Tap a straight, corner or T road", line2 = "to turn it into a 4-way crossroad.", glow = new Color32(255, 205, 87, 255) },
-            new Intro { id = "FreezeTime", level = BoosterInventory.FreezeTimeUnlockLevel, name = "FREEZE TIME", sprite = "booster_freezetime",
+            new Intro { id = "FreezeTime", kicker = NewBooster, level = BoosterInventory.FreezeTimeUnlockLevel, name = "FREEZE TIME", sprite = "booster_freezetime",
                 line1 = "Tap to stop the clock", line2 = "for " + Mathf.RoundToInt(BoosterInventory.FreezeTimeSeconds) + " seconds.", glow = new Color32(110, 190, 255, 255) },
-            new Intro { id = "ShowLine", level = BoosterInventory.ShowLineUnlockLevel, name = "SHOW LINE", sprite = "booster_showline",
+            new Intro { id = "ShowLine", kicker = NewBooster, level = BoosterInventory.ShowLineUnlockLevel, name = "SHOW LINE", sprite = "booster_showline",
                 line1 = "Tap a car to turn the roads", line2 = "into its path home.", glow = new Color32(190, 140, 255, 255) },
+
+            new Intro { id = "Rock", kicker = NewObstacle, appearsIn = l => Any(l, c => c.o == "rock"), name = "ROCK", sprite = "obstacle_rock",
+                line1 = "Rocks block the road.", line2 = "Find another way around them.", glow = new Color32(140, 170, 210, 255) },
+            new Intro { id = "OilLeak", kicker = NewObstacle, appearsIn = l => Any(l, c => c.o == "vehicle" && PropTrue(c, "leak")), name = "OIL LEAK", sprite = "obstacle_oil",
+                line1 = "Leaking cars leave an oil trail.", line2 = "Other cars crash on fresh oil.", glow = new Color32(255, 190, 80, 255) },
+            new Intro { id = "Bomb", kicker = NewObstacle, appearsIn = l => Any(l, c => c.o == "vehicle" && PropNumber(c, "timer")), name = "BOMB CAR", sprite = "obstacle_bomb",
+                line1 = "Get the bomb car home before", line2 = "its step count runs out.", glow = new Color32(255, 100, 90, 255) },
+            new Intro { id = "Portal", kicker = NewMechanic, appearsIn = l => Any(l, c => c.o == "portal-in" || c.o == "portal-out"), name = "PORTAL", sprite = "obstacle_portal",
+                line1 = "Cars that drive into a portal", line2 = "come out of the matching exit.", glow = new Color32(80, 210, 220, 255) },
+            new Intro { id = "LockedRoad", kicker = NewObstacle, appearsIn = l => Any(l, c => PropTrue(c, "lock")), name = "LOCKED ROAD", sprite = "obstacle_lock",
+                line1 = "Locked roads cannot be rotated.", line2 = "Plan your route around them.", glow = new Color32(160, 180, 200, 255) },
+            new Intro { id = "ButtonGate", kicker = NewMechanic, appearsIn = l => Any(l, c => c.o == "button" || c.o == "gate"), name = "BUTTON & GATE", sprite = "obstacle_button_gate",
+                line1 = "Drive a car over the button", line2 = "to open the gate of the same color.", glow = new Color32(120, 220, 120, 255) },
         };
+
+        private static bool Any(LevelData level, System.Func<CellData, bool> test)
+        {
+            if (level?.map == null) return false;
+            foreach (var cell in level.map) if (cell != null && test(cell)) return true;
+            return false;
+        }
+
+        private static bool PropTrue(CellData cell, string key) =>
+            cell.props != null && cell.props.TryGetValue(key, out var token) && token.Type == Newtonsoft.Json.Linq.JTokenType.Boolean && (bool)token;
+
+        private static bool PropNumber(CellData cell, string key) =>
+            cell.props != null && cell.props.TryGetValue(key, out var token) &&
+            (token.Type == Newtonsoft.Json.Linq.JTokenType.Integer || token.Type == Newtonsoft.Json.Linq.JTokenType.Float) && (float)token > 0f;
 
         public const string SeenKeyPrefix = "CarJam.Intro.Booster.";
         private const float FigmaWidth = 412f, FigmaHeight = 917f;
@@ -46,6 +77,7 @@ namespace CarJam
         private float openedAt;
         private bool pausedByPopup;
         private static Sprite glowSprite;
+        private readonly System.Collections.Generic.Queue<Intro> queue = new System.Collections.Generic.Queue<Intro>();
 
         public bool IsOpen => view != null;
 
@@ -90,15 +122,17 @@ namespace CarJam
             {
                 observedLevel = loaded;
                 if (view != null) Close(markSeen: false);
+                queue.Clear();
                 if (loaded != null)
                 {
                     int levelNumber = levelLoader.CurrentLevelIndex + 1;
                     foreach (var intro in Intros)
                     {
-                        if (intro.level != levelNumber || HasSeen(intro.id)) continue;
-                        StartCoroutine(OpenNextFrame(intro, loaded));
-                        break;
+                        if (HasSeen(intro.id)) continue;
+                        bool due = intro.appearsIn != null ? intro.appearsIn(loaded) : intro.level == levelNumber;
+                        if (due) queue.Enqueue(intro);
                     }
+                    if (queue.Count > 0) StartCoroutine(OpenNextFrame(queue.Dequeue(), loaded));
                 }
             }
         }
@@ -140,6 +174,7 @@ namespace CarJam
             if (Time.unscaledTime - openedAt < .45f) return; // ignore the tap that may still be in flight from the level start
             Close(markSeen: true);
             FMODAudioManager.Instance?.PlayFeedback(FeedbackCue.Arrive, .5f);
+            if (queue.Count > 0) StartCoroutine(OpenNextFrame(queue.Dequeue(), observedLevel)); // a level that brings two new things
         }
 
         // ---------- view (Figma px, 412 x 917, scaled by width like the rest of the game) ----------
@@ -181,7 +216,7 @@ namespace CarJam
             iconImage.preserveAspect = true;
             iconImage.raycastTarget = false;
 
-            Label("Kicker", content, "NEW BOOSTER!", 22f, new Color32(255, 205, 87, 255), new Vector2(0f, 150f), font);
+            Label("Kicker", content, intro.kicker, 22f, new Color32(255, 205, 87, 255), new Vector2(0f, 150f), font);
             var nameLabel = Label("Name", content, intro.name, 45f, Color.white, new Vector2(0f, -118f), font);
             nameLabel.outlineWidth = .22f;
             nameLabel.outlineColor = new Color32(24, 60, 160, 255);
