@@ -19,8 +19,8 @@ namespace CarJamEditor
     public static class CarJamSubmissionBuild
     {
         public const string PackageId = "com.carjam.student";
-        public const string Version = "1.0.3";
-        public const int VersionCode = 103;
+        public const string Version = "1.0.4";
+        public const int VersionCode = 104;
         public const string BuildDate = "2026-12-11";
         public static readonly string[] Scenes = {
             "Assets/Game/Scenes/Loading.unity", "Assets/Game/Scenes/HomeScreen.unity", "Assets/Game/Scenes/MainGame.unity" };
@@ -128,6 +128,8 @@ namespace CarJamEditor
                 if (message.type == LogType.Error || message.type == LogType.Warning || message.type == LogType.Exception) messages.Add(step.name + ": " + message.type + ": " + message.content);
             File.WriteAllLines(Path.Combine(Output, "BuildMessages.txt"), messages);
             if (report.summary.result != BuildResult.Succeeded) throw new BuildFailedException("Submission APK failed: " + report.summary.result);
+            string downloads = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
+            if (Directory.Exists(downloads)) { File.Copy(apk, Path.Combine(downloads, Path.GetFileName(apk)), true); apk += " (copied to " + downloads + ")"; }
             Debug.Log("[CarJam][Submission] APK built successfully: " + apk);
         }
     }
