@@ -50,6 +50,13 @@ namespace CarJamEditor
             return CatalogV1Path;
         }
 
+        /// <summary>True for an empty field whose declared type is LevelCatalog (repairs fields an older version emptied).</summary>
+        private static bool IsLevelCatalogField(SerializedProperty property)
+        {
+            string type = property.type; // "PPtr<$LevelCatalog>"
+            return type != null && type.Contains("LevelCatalog");
+        }
+
         private static void Switch(string catalogPath)
         {
             var catalog = AssetDatabase.LoadAssetAtPath<LevelCatalog>(catalogPath);
@@ -67,6 +74,10 @@ namespace CarJamEditor
                 foreach (string path in CarJamSubmissionBuild.Scenes)
                 {
                     Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
+                    // OpenScene(Single) unloads unused assets, which destroys a catalog loaded before it:
+                    // assigning that dead object writes {fileID: 0} into the scene. Load it again for each scene.
+                    catalog = AssetDatabase.LoadAssetAtPath<LevelCatalog>(catalogPath);
+                    if (catalog == null) throw new System.InvalidOperationException("Không tải được " + catalogPath);
                     int changed = 0;
                     foreach (GameObject root in scene.GetRootGameObjects())
                     {
@@ -79,7 +90,8 @@ namespace CarJamEditor
                             while (it.Next(true))
                             {
                                 if (it.propertyType != SerializedPropertyType.ObjectReference) continue;
-                                if (!(it.objectReferenceValue is LevelCatalog current) || current == catalog) continue;
+                                bool emptyCatalogField = it.objectReferenceValue == null && IsLevelCatalogField(it);
+                                if (!emptyCatalogField && (!(it.objectReferenceValue is LevelCatalog current) || current == catalog)) continue;
                                 it.objectReferenceValue = catalog;
                                 dirty = true;
                                 changed++;
