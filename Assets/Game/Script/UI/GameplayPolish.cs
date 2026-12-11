@@ -61,9 +61,10 @@ namespace CarJam
             {
                 float ratio=game.RemainingTimeSeconds/Mathf.Max(1f,loader.LoadedLevel.timer);
                 timerFill.fillAmount=ratio;
-                timerFill.color=ratio<.15f?new Color32(242,92,65,255):new Color32(105,197,78,255);
+                // Icy blue while a Freeze Time booster holds the clock.
+                timerFill.color=game.TimerFrozen?new Color32(110,205,255,255):ratio<.15f?new Color32(242,92,65,255):new Color32(105,197,78,255);
             }
-            bool active=game.TimerStarted&&!game.IsPaused&&game.State!=GameState.Won&&game.State!=GameState.Lost&&game.State!=GameState.Resetting;
+            bool active=game.TimerStarted&&!game.TimerFrozen&&!game.IsPaused&&game.State!=GameState.Won&&game.State!=GameState.Lost&&game.State!=GameState.Resetting;
             if(active)runningTime+=Time.deltaTime;
             int seconds=Mathf.CeilToInt(game.RemainingTimeSeconds);
             if(active&&seconds>0&&seconds<=5&&seconds!=lastWarning)

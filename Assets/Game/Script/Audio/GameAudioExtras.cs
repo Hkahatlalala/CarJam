@@ -15,6 +15,7 @@ namespace CarJam
         public const string Deny = "event:/SFX/UI/Deny";
         public const string BigRoad = "event:/SFX/Booster/BigRoad";
         public const string ShowLine = "event:/SFX/Booster/ShowLine";
+        public const string FreezeTime = "event:/SFX/Booster/FreezeTime";
         public const string HardSting = "event:/SFX/Difficulty/Hard";
         public const string VeryHardSting = "event:/SFX/Difficulty/VeryHard";
         public const string HardMusic = "event:/BFX/BackgroundHard";

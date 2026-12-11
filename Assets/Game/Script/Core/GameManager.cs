@@ -89,6 +89,9 @@ namespace CarJam
         public float RemainingTimeSeconds { get; private set; }
         public bool TimerStarted => timerStarted;
         public bool IsPaused { get; private set; }
+        /// <summary>Seconds left on a Freeze Time booster; the level clock does not run while this is above zero.</summary>
+        public float TimerFreezeSeconds { get; private set; }
+        public bool TimerFrozen => TimerFreezeSeconds > 0f;
         private float timeScaleBeforePause = 1f;
         private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
         private int ignoreInputThroughFrame = -1;
@@ -103,6 +106,7 @@ namespace CarJam
             if (crashFlash == null) crashFlash = gameObject.AddComponent<CrashFlashOverlay>();
             bigRoadBooster = GetComponent<BigRoadBooster>();
             showLineBooster = GetComponent<ShowLineBooster>();
+            if (GetComponent<FreezeTimeBooster>() == null) gameObject.AddComponent<FreezeTimeBooster>();
             OilLeaks = GetComponent<OilLeakSystem>();
             RemainingTimeSeconds = levelDurationSeconds;
             State = GameState.Planning;
@@ -331,6 +335,7 @@ namespace CarJam
             Array.Clear(overlapResults, 0, overlapResults.Length);
 
             timerStarted = false;
+            TimerFreezeSeconds = 0f;
             RemainingTimeSeconds = 0f;
             isReady = false;
             initializationAttempted = false;
@@ -675,10 +680,23 @@ namespace CarJam
 
         internal void NotifyBoosterApplied() => StartTimerIfNeeded();
 
+        /// <summary>Stops the level clock for the given seconds (Freeze Time booster). Starts the clock first if needed.</summary>
+        internal void FreezeTimer(float seconds)
+        {
+            StartTimerIfNeeded();
+            TimerFreezeSeconds = Mathf.Max(TimerFreezeSeconds, seconds);
+        }
+
         private void TickTimer()
         {
             if (!timerStarted || State == GameState.Resetting || State == GameState.Won || State == GameState.Lost)
             {
+                return;
+            }
+
+            if (TimerFreezeSeconds > 0f)
+            {
+                TimerFreezeSeconds = Mathf.Max(0f, TimerFreezeSeconds - Time.deltaTime);
                 return;
             }
 

@@ -185,11 +185,9 @@ namespace CarJam
                 {
                     var mark = track.Find("Threshold" + i);
                     if (mark != null) mark.gameObject.SetActive(false);
-                    // Star rating marks sit on the track itself, as in the Figma timer.
-                    var star = track.Find("TimeStar" + i) as RectTransform;
-                    if (star == null) continue;
-                    star.anchorMin = new Vector2(star.anchorMin.x, .5f); star.anchorMax = new Vector2(star.anchorMax.x, .5f);
-                    star.pivot = new Vector2(.5f, .5f); star.anchoredPosition = Vector2.zero; star.sizeDelta = new Vector2(F(27), F(27));
+                    // The game no longer uses star ratings: the stars on the time track are hidden.
+                    var star = track.Find("TimeStar" + i);
+                    if (star != null) star.gameObject.SetActive(false);
                 }
             }
 
@@ -259,7 +257,7 @@ namespace CarJam
             }
 
             // Booster hints float just above the tray.
-            foreach (var hintName in new[] { "BigRoadHint", "ShowLineHint" })
+            foreach (var hintName in new[] { "BigRoadHint", "ShowLineHint", "FreezeTimeHint" })
             {
                 var hint = footer.Find(hintName) as RectTransform;
                 if (hint != null) hint.anchoredPosition = new Vector2(hint.anchoredPosition.x, F(bottom + row + 14));

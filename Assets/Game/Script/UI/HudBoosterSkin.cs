@@ -10,7 +10,7 @@ namespace CarJam
     /// icons (and the grey padlock tile while a booster is locked) replace the old
     /// flat buttons, the tray loses its backing plate and each unlocked booster shows
     /// its remaining uses in a red badge. Positions come from HudFigmaLayout.
-    /// The existing booster logic (BigRoadBooster, ShowLineBooster) is untouched.
+    /// The booster logic lives in BigRoadBooster, FreezeTimeBooster (middle slot) and ShowLineBooster.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class HudBoosterSkin : MonoBehaviour
@@ -30,6 +30,7 @@ namespace CarJam
 
         private Slot[] slots;
         private BigRoadBooster bigRoad;
+        private GameManager game;
         private Sprite locked;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -66,12 +67,13 @@ namespace CarJam
         {
             locked = Resources.Load<Sprite>("CarJamUI/booster_locked");
             bigRoad = FindFirstObjectByType<BigRoadBooster>();
+            game = FindFirstObjectByType<GameManager>();
             var plate = GetComponent<Graphic>();
             if (plate != null) plate.enabled = false;
             slots = new[]
             {
                 Make("BigRoadButton", "BigRoadIcon", "booster_bigroad", false),
-                Make("LockedBooster2", null, null, true),
+                Make("LockedBooster2", null, "booster_freezetime", false),
                 Make("ShowLineButton", "ShowLineIcon", "booster_showline", false),
             };
         }
@@ -138,17 +140,19 @@ namespace CarJam
                 HideGraphics(slot.iconNode);
                 Sprite wanted = isLocked || slot.readySprite == null ? locked : slot.readySprite;
                 if (slot.art.sprite != wanted) slot.art.sprite = wanted;
-                bool dim = !isLocked && slot.control != null && !slot.control.interactable;
+                bool armed = (bigRoad != null && bigRoad.IsArmed && slot.ready == "booster_bigroad") ||
+                    (game != null && game.TimerFrozen && slot.ready == "booster_freezetime");
+                bool dim = !isLocked && !armed && slot.control != null && !slot.control.interactable;
                 Color tint = dim ? new Color(.78f, .78f, .78f, 1) : Color.white;
                 if (slot.art.color != tint) slot.art.color = tint;
                 if (slot.countLabel != null && slot.countLabel.enabled) slot.countLabel.enabled = false;
                 if (slot.badge != null)
                 {
                     if (slot.badge.activeSelf == isLocked) slot.badge.SetActive(!isLocked);
-                    int count = slot.ready == "booster_bigroad" ? BoosterInventory.BigRoadCount : BoosterInventory.ShowLineCount;
+                    int count = slot.ready == "booster_bigroad" ? BoosterInventory.BigRoadCount :
+                        slot.ready == "booster_freezetime" ? BoosterInventory.FreezeTimeCount : BoosterInventory.ShowLineCount;
                     if (!isLocked && count != slot.shownCount) { slot.shownCount = count; slot.badgeText.text = count.ToString(); }
                 }
-                bool armed = bigRoad != null && bigRoad.IsArmed && slot.ready == "booster_bigroad";
                 slot.art.rectTransform.localScale = Vector3.one * (armed ? 1.1f : 1f);
             }
         }
