@@ -521,7 +521,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18a251c4c3c8cb94db89ab9b0f453c1e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarJam.CheatMenuController
-  catalog: {fileID: 11400000, guid: 16fc0e4057b5b67439a690b85bc50b24, type: 2}
+  catalog: {fileID: 11400000, guid: 70f15cb57ca6456db9c19be0fd824570, type: 2}
   game: {fileID: 900000000000000001}
   loader: {fileID: 910000000000000011}
   tab: {fileID: 115348902}
@@ -22240,7 +22240,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6280bb2d51a84d428b8519057dafe301, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  levelCatalog: {fileID: 11400000, guid: 16fc0e4057b5b67439a690b85bc50b24, type: 2}
+  levelCatalog: {fileID: 11400000, guid: 70f15cb57ca6456db9c19be0fd824570, type: 2}
   levels:
   - {fileID: 4900000, guid: 5836e86cc6695944095975403bb78a38, type: 3}
   - {fileID: 4900000, guid: 96d9fe1da62069544b4f9136159a7bee, type: 3}

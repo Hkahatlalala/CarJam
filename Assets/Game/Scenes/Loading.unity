@@ -506,7 +506,7 @@ MonoBehaviour:
   canvasGroup: {fileID: 1140764532}
   homeSceneName: HomeScreen
   gameplaySceneName: MainGame
-  levelCatalog: {fileID: 11400000, guid: 16fc0e4057b5b67439a690b85bc50b24, type: 2}
+  levelCatalog: {fileID: 11400000, guid: 70f15cb57ca6456db9c19be0fd824570, type: 2}
   minimumVisibleSeconds: 1.2
   fadeSeconds: 0.25
   progressSpeed: 1.25
