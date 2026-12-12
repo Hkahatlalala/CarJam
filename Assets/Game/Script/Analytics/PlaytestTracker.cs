@@ -14,7 +14,7 @@ namespace CarJam
     /// <summary>
     /// Playtest data for the level-design report. One row per level attempt (load -> win / time out / quit)
     /// is appended to a local CSV (persistentDataPath/playtest_log.csv) and posted to a Google Apps Script
-    /// web app that writes it into a Google Sheet. Rows that fail to send wait in playtest_queue.txt and are
+    /// web app that writes it into a Google Sheet (device builds only; Editor play keeps rows local). Rows that fail to send wait in playtest_queue.txt and are
     /// retried on the next launch / next attempt. The URL lives in Resources/CarJamPlaytestUrl.txt; when that
     /// file is empty, rows are only kept locally.
     /// Player id: a short hash of SystemInfo.deviceUniqueIdentifier (Android ID), so it survives reinstalls
@@ -65,6 +65,7 @@ namespace CarJam
             sessionId = Guid.NewGuid().ToString("N").Substring(0, 8);
             var urlAsset = Resources.Load<TextAsset>(UrlResource);
             url = urlAsset != null ? urlAsset.text.Trim() : "";
+            if (Application.isEditor) url = ""; // Editor play-tests stay in the local CSV; only device builds post to the Sheet.
             logPath = Path.Combine(Application.persistentDataPath, "playtest_log.csv");
             queuePath = Path.Combine(Application.persistentDataPath, "playtest_queue.txt");
             SceneManager.sceneLoaded += (s, m) => { EndAttempt("quit"); loader = null; game = null; BuildIdLabel(); };
