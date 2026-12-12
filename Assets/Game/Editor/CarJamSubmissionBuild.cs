@@ -19,9 +19,9 @@ namespace CarJamEditor
     public static class CarJamSubmissionBuild
     {
         public const string PackageId = "com.carjam.student";
-        public const string Version = "1.0.4";
-        public const int VersionCode = 104;
-        public const string BuildDate = "2026-12-11";
+        public const string Version = "1.0.5";
+        public const int VersionCode = 105;
+        public const string BuildDate = "2026-12-12";
         public static readonly string[] Scenes = {
             "Assets/Game/Scenes/Loading.unity", "Assets/Game/Scenes/HomeScreen.unity", "Assets/Game/Scenes/MainGame.unity" };
         private static string Output => Environment.GetEnvironmentVariable("CARJAM_SUBMISSION_DIR") ?? Path.GetFullPath("Builds/Submission_" + BuildDate);
